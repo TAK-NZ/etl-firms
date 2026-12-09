@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<kml xmlns="http://earth.google.com/kml/2.1">
+    <Document>
+        <name>J2 VIIRS C2 Australia and New Zealand 24h Hotspots</name>
+        <description><![CDATA[NASA FIRMS test fixture: placemarks copied from a live VIIRS NOAA-21 file]]></description>
+        <LookAt>
+            <longitude> 145 </longitude>
+            <latitude> -32.5 </latitude>
+            <altitude> 4000000.0 </altitude>
+            <altitudeMode>relativeToGround</altitudeMode>
+        </LookAt>
+        <Region>
+            <Lod>
+                <minLodPixels>128</minLodPixels>
+            </Lod>
+            <LatLonAltBox>
+                <north> -10 </north>
+                <south> -55 </south>
+                <east> 180 </east>
+                <west> 110 </west>
+            </LatLonAltBox>
+        </Region>
+        <Style id="fire_0">
+            <IconStyle><scale>0.25</scale>
+                <Icon>
+                <href>https://firms.modaps.eosdis.nasa.gov/images/kml/fire_0_6hrs.png</href>
+                </Icon>
+            </IconStyle>
+            <LabelStyle>
+                <scale>0</scale>
+            </LabelStyle>
+        </Style>
+        <Style id="fire_6">
+            <IconStyle><scale>0.25</scale>
+                <Icon>
+                <href>https://firms.modaps.eosdis.nasa.gov/images/kml/fire_6_12hrs.png</href>
+                </Icon>
+            </IconStyle>
+            <LabelStyle>
+            <scale>0</scale>
+            </LabelStyle>
+        </Style>
+        <Style id="fire_12">
+            <IconStyle><scale>0.25</scale>
+                <Icon>
+                <href>https://firms.modaps.eosdis.nasa.gov/images/kml/fire_12_24hrs.png</href>
+                </Icon>
+            </IconStyle>
+            <LabelStyle>
+            <scale>0</scale>
+            </LabelStyle>
+        </Style>
+        <Style id="fire_24">
+            <IconStyle><scale>0.25</scale>
+                <Icon>
+                <href>https://firms.modaps.eosdis.nasa.gov/images/kml/fire_24_100hrs.png</href>
+                </Icon>
+            </IconStyle>
+            <LabelStyle>
+            <scale>0</scale>
+            </LabelStyle>
+        </Style>
+
+        <Style id="fire_area_0">
+            <LineStyle>
+                <color>ee0000ff</color>
+                <width>1</width>
+            </LineStyle>
+            <PolyStyle>
+                <color>830000ff</color>
+            </PolyStyle>
+        </Style>
+        <Style id="fire_area_6">
+            <LineStyle>
+                <color>ee4d4dff</color>
+                <width>1</width>
+            </LineStyle>
+            <PolyStyle>
+                <color>834d4dff</color>
+            </PolyStyle>
+        </Style>
+        <Style id="fire_area_12">
+            <LineStyle>
+                <color>ee00a5ff</color>
+                <width>1</width>
+            </LineStyle>
+            <PolyStyle>
+                <color>8300a5ff</color>
+            </PolyStyle>
+        </Style>
+        <Style id="fire_area_24">
+            <LineStyle>
+                <color>ee66ffff</color>
+                <width>1</width>
+            </LineStyle>
+            <PolyStyle>
+                <color>8366ffff</color>
+            </PolyStyle>
+        </Style>
+        <Folder>
+           <name>Legend and Logos</name>
+             <ScreenOverlay>
+                <Icon>
+                    <href>https://firms.modaps.eosdis.nasa.gov/images/kml/legend.png</href>
+                </Icon>
+                <name>Legend</name>
+                <overlayXY x="0" y="1" xunits="fraction" yunits="fraction" />
+                <screenXY x="0" y="1" xunits="fraction" yunits="fraction" />
+                <rotationXY x="0" y="0" xunits="fraction" yunits="fraction" />
+                <size x="0" y="0" xunits="fraction" yunits="fraction" />
+            </ScreenOverlay>
+            <ScreenOverlay>
+                <Icon>
+                    <href>https://firms.modaps.eosdis.nasa.gov/images/kml/logo_usfs2.png</href>
+                </Icon>
+                <name>Logo</name>
+                <overlayXY x="0.001" y="0.001" xunits="fraction" yunits="fraction" />
+                <screenXY x="0.001" y="0.001" xunits="fraction" yunits="fraction" />
+                <rotationXY x="0" y="0" xunits="fraction" yunits="fraction" />
+                <size x="0" y="0" xunits="fraction" yunits="fraction" />
+            </ScreenOverlay>
+        </Folder><Folder><name> 375m Fire Detection Centroids (Last 0 to 6hrs) </name>        <Placemark>
+            <name> Fire Detection Centroid </name>
+                        <description> 
+                <![CDATA[
+                    <b>Latitude: </b> -35.08319<br/> 
+                    <b>Longitude: </b> 173.21468<br/> 
+                    <b>Detection Time: </b> 2026-12-09 02:40 UTC<br/> 
+                    <b>Sensor: </b> NOAA-21 VIIRS<br/>
+                    <b>Confidence: </b> Nominal<br/> 
+                    <b>Day/Night: </b> Day<br/>
+                    <b>Scan: </b> 0.56 km<br/>
+                    <b>Track: </b> 0.43 km<br/>
+                    <b>FRP: </b> 10.69 MW<br/>
+                    <b>Brightness: </b> 343.88 K
+                ]]>
+            </description>
+            <styleUrl>fire_12</styleUrl>
+            <Point>
+                <coordinates>173.21468,-35.08319,0</coordinates>
+            </Point>
+        </Placemark>
+<Placemark>
+            <name> Fire Detection Footprint </name>
+                        <description> 
+                <![CDATA[
+                    <b>Latitude: </b> -33.07394<br/> 
+                    <b>Longitude: </b> 116.73766<br/> 
+                    <b>Detection Time: </b> 2026-12-09 17:21 UTC<br/> 
+                    <b>Sensor: </b> NOAA-21 VIIRS<br/>
+                    <b>Confidence: </b> Nominal<br/> 
+                    <b>Day/Night: </b> Night<br/>
+                    <b>Scan: </b> 0.4 km<br/>
+                    <b>Track: </b> 0.37 km<br/>
+                    <b>FRP: </b> 1.36 MW<br/>
+                    <b>Brightness: </b> 305.22 K
+                ]]>
+            </description>
+            <styleUrl> fire_area_0 </styleUrl>
+            <Polygon>
+                <outerBoundaryIs>
+                    <LinearRing>
+                        <coordinates>
+                        116.73565,-33.07226,0
+                        116.73967,-33.07226,0
+                        116.73967,-33.07562,0
+                        116.73565,-33.07562,0
+                        116.73565,-33.07226,0
+                        </coordinates>
+                </LinearRing>
+                </outerBoundaryIs>
+            </Polygon>
+        </Placemark>
+<Placemark>
+            <name> Fire Detection Centroid </name>
+                        <description> 
+                <![CDATA[
+                    <b>Latitude: </b> -33.07394<br/> 
+                    <b>Longitude: </b> 116.73766<br/> 
+                    <b>Detection Time: </b> 2026-12-09 17:21 UTC<br/> 
+                    <b>Sensor: </b> NOAA-21 VIIRS<br/>
+                    <b>Confidence: </b> Nominal<br/> 
+                    <b>Day/Night: </b> Night<br/>
+                    <b>Scan: </b> 0.4 km<br/>
+                    <b>Track: </b> 0.37 km<br/>
+                    <b>FRP: </b> 1.36 MW<br/>
+                    <b>Brightness: </b> 305.22 K
+                ]]>
+            </description>
+            <styleUrl>fire_0</styleUrl>
+            <Point>
+                <coordinates>116.73766,-33.07394,0</coordinates>
+            </Point>
+        </Placemark>
+<Placemark>
+            <name> Fire Detection Centroid </name>
+                        <description> 
+                <![CDATA[
+                    <b>Latitude: </b> -35.0793<br/> 
+                    <b>Longitude: </b> 173.2135<br/> 
+                    <b>Detection Time: </b> 2026-12-09 02:40 UTC<br/> 
+                    <b>Sensor: </b> NOAA-21 VIIRS<br/>
+                    <b>Confidence: </b> Low<br/> 
+                    <b>Day/Night: </b> Day<br/>
+                    <b>Scan: </b> 0.56 km<br/>
+                    <b>Track: </b> 0.43 km<br/>
+                    <b>FRP: </b> 5.44 MW<br/>
+                    <b>Brightness: </b> 330.71 K
+                ]]>
+            </description>
+            <styleUrl>fire_12</styleUrl>
+            <Point>
+                <coordinates>173.2135,-35.0793,0</coordinates>
+            </Point>
+        </Placemark>
+    </Folder>
+    </Document>
+</kml>
