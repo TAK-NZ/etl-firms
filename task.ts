@@ -154,6 +154,11 @@ export function footprintFeature(opts: {
     };
 }
 
+// The task publishes a single unnamed Output schema, which @tak-ps/etl exposes under this id.
+// A submission that names it is styled by the layer's CloudTAK Field Mappings for it; one that
+// does not is posted to the legacy /cot endpoint, which only applies the layer's legacy Styles
+export const OUTPUT_SCHEMA_ID = 'default';
+
 export default class Task extends ETL {
     static name = 'etl-firms';
     static flow = [ DataFlowType.Incoming ];
@@ -632,7 +637,7 @@ export default class Task extends ETL {
         }
 
         console.log(`ok - obtained ${fc.features.length} FIRMS fire features`);
-        await this.submit(fc);
+        await this.submit({ ...fc, schema: OUTPUT_SCHEMA_ID });
     }
 }
 
