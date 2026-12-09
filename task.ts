@@ -159,6 +159,38 @@ export function footprintFeature(opts: {
 // does not is posted to the legacy /cot endpoint, which only applies the layer's legacy Styles
 export const OUTPUT_SCHEMA_ID = 'default';
 
+type Bbox = { minLat: number; minLon: number; maxLat: number; maxLon: number };
+
+/**
+ * The `<Placemark>...</Placemark>` elements of a KML document, one at a time, without parsing the
+ * document. Parsing the region-wide NASA files into a DOM needs far more memory than a Lambda
+ * sized for this task has (the NOAA-20 file is 14 MB and needs about 350 MB)
+ */
+export function* kmlPlacemarks(kml: string): Generator<string> {
+    const open = /<Placemark[\s>]/g;
+    let match: RegExpExecArray | null;
+    while ((match = open.exec(kml)) !== null) {
+        const end = kml.indexOf('</Placemark>', match.index);
+        if (end === -1) return;
+        const stop = end + '</Placemark>'.length;
+        yield kml.slice(match.index, stop);
+        open.lastIndex = stop;
+    }
+}
+
+/**
+ * Cheap text test for whether a placemark can be a fire centroid inside the bounding box. It only
+ * rejects what the full parse would reject (a name without the centroid label, or coordinates
+ * outside the box), so the parsed result is the same as parsing every placemark
+ */
+export function mayBeNzFire(placemark: string, bbox: Bbox): boolean {
+    if (!placemark.includes('Fire Detection Centroid')) return false;
+    const coordinates = /<coordinates>([^<]*)<\/coordinates>/.exec(placemark);
+    if (!coordinates) return true;
+    const [lon, lat] = coordinates[1].trim().split(',').map(Number);
+    return !(lon < bbox.minLon || lon > bbox.maxLon || lat < bbox.minLat || lat > bbox.maxLat);
+}
+
 export default class Task extends ETL {
     static name = 'etl-firms';
     static flow = [ DataFlowType.Incoming ];
@@ -269,11 +301,9 @@ export default class Task extends ETL {
         return { corroborated: neighbourCount > 0, clusterSize: neighbourCount + 1, satellites: Array.from(satellites) };
     }
 
-    private parseKML(kmlContent: string, source: string, bbox: { minLat: number; minLon: number; maxLat: number; maxLon: number }): FireData[] {
+    private parseKML(kmlContent: string, source: string, bbox: Bbox): FireData[] {
         const fires: FireData[] = [];
         const parser = new DOMParser();
-        const doc = parser.parseFromString(kmlContent, 'text/xml');
-        const placemarks = doc.getElementsByTagName('Placemark');
 
         const satelliteMap: Record<string, string> = {
             'MODIS_C6.1': 'MODIS',
@@ -282,11 +312,18 @@ export default class Task extends ETL {
             'VIIRS_NOAA21': 'VIIRS NOAA-21'
         };
 
-        console.log(`Total placemarks in ${source}:`, placemarks.length);
+        let totalPlacemarks = 0;
         let nzCount = 0;
 
-        for (let i = 0; i < placemarks.length; i++) {
-            const placemark = placemarks[i];
+        for (const chunk of kmlPlacemarks(kmlContent)) {
+            totalPlacemarks++;
+
+            // The region file holds ~13,000 placemarks, mostly outside NZ or footprint polygons, and a DOM
+            // of all of them needs hundreds of MB. Only build one for a placemark that can be an NZ fire
+            if (!mayBeNzFire(chunk, bbox)) continue;
+
+            const placemark = parser.parseFromString(chunk, 'text/xml').documentElement;
+            if (!placemark) continue;
             const name = placemark.getElementsByTagName('name')[0]?.textContent || '';
 
             // Only process centroid points, skip footprint polygons
@@ -373,6 +410,7 @@ export default class Task extends ETL {
             fires.push(fire);
         }
 
+        console.log(`Total placemarks in ${source}:`, totalPlacemarks);
         console.log(`NZ coordinates found in ${source}:`, nzCount, `fires parsed:`, fires.length);
         return fires;
     }

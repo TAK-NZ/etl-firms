@@ -10,6 +10,9 @@
 
 ## Version History
 
+### v1.3.4
+- :bug: Fix the `Runtime.OutOfMemory` errors that kept most runs from completing. The NOAA-20 region file (all of Australia and New Zealand) has grown to 14 MB and 13,000 placemarks, and parsing it into a DOM needs about 350 MB, more than the 256 MB the layer was sized for. Placemarks are now split out of the KML text, and only fire centroids inside `BBOX` are parsed. Checked against the live MODIS, SNPP, NOAA-20 and NOAA-21 files: identical fires to the previous parser, both for the NZ `BBOX` and for a box covering all of Australia (13,716 fires), with the parse itself needing about 55 MB instead of about 280 MB and running about 20 times faster for NZ
+- :white_check_mark: Tests for the placemark splitting and the bounding box filter, against a fixture of placemarks copied from a live NOAA-21 file, with the previous DOM parse as the reference (`test/kml.test.ts`)
 ### v1.3.3
 - :bug: Submit features with the `default` Output schema, so CloudTAK styles them with the layer's Field Mappings instead of the legacy Styles. Without a `schema`, `@tak-ps/etl` posts to the legacy `/layer/<id>/cot` endpoint, which only applies the layer's Styles and ignores its Mappings. The task publishes a single unnamed Output schema, which `@tak-ps/etl` exposes as `default`
 - :rocket: **Action required:** a layer that styled this ETL with the legacy Styles needs equivalent Mappings (schema `default`, destination `CoreFeature`) before it upgrades, including a default Mapping with a null query. Features without a matching Mapping are still delivered as CoT, but unstyled
