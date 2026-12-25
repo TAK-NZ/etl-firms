@@ -10,10 +10,11 @@
 
 ## Version History
 
-### v1.4.0
+### v1.4.1
 - :tada: Colour the fire pixel footprint polygon (line and fill) by the age of the detection, using the CloudTAK "HOURS" legend: under 1 h `rgb(168, 0, 0)`, 1 to under 3 h `rgb(235, 0, 0)`, 3 to under 6 h `rgb(230, 100, 0)`, 6 to under 12 h `rgb(255, 180, 0)`, 12 to under 24 h `rgb(255, 230, 175)`, 24 h or more `rgb(255, 255, 190)`. Lower bounds are inclusive. The age is measured from the acquisition time to the run time (`now` is read once per run), and a future acquisition time counts as under 1 h. The legend is the exported `FOOTPRINT_AGE_LEGEND` and `footprintAgeColor()`. The footprint keeps its UID and is submitted on every run, so its colour changes as it ages. The detection point and icon are unchanged
 - :rocket: Set the footprint fill opacity to 30% and reduce the footprint line width from 3 (the @tak-ps/node-cot default, as none was set) to 1.5. The line opacity is not set and stays at the node-cot default of about 50%
 - :white_check_mark: Tests for the six legend bands, the exact boundaries (0.99 h, 1 h, 3 h, 6 h, 12 h, 24 h), a future acquisition time, the 30% fill opacity, the reduced line width and the `strokeColor`, `fillColor` and `strokeWeight` of the converted CoT
+### v1.4.0
 - :rocket: Submit the detection points and footprints with `stale: 300000` (5 minutes). Without it @tak-ps/node-cot expires them after 20 seconds, and the layer is not configured with a stale value. A stale set in the layer's CloudTAK Field Mappings or Styles still replaces it
 - :rocket: Set the detection point icon to `Incidents/INC.35.Fire` from the GEMA NZEM Symbology Set (`bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e`). The icon is now the exported constant `FIRE_ICON`, and the detection point is built by `detectionFeature()`. The footprint keeps no icon, because a `usericon` makes ATAK delete the polygon
 - :white_check_mark: Test that the detection point converts to the `usericon` `bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e/Incidents/INC.35.Fire.png`, that the footprint has none, and that both get a stale of now + 300 seconds
