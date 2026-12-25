@@ -33,6 +33,7 @@ Data is fetched from the public Australia/New Zealand KMZ fire footprint files (
 - Filters by minimum confidence and fire radiative power (FRP), where corroboration by another satellite pass lowers the FRP needed
 - Keeps low-confidence detections that lie close to an accepted detection (`LOW_CONFIDENCE_NEIGHBOUR_M`, default 1000 m)
 - Optional fire pixel footprint polygons (375m VIIRS, 1km MODIS), coloured by the age of the detection
+- With footprints on, one fire icon per cluster of pixels of a pass instead of one per pixel (`AGGREGATE_ICONS`, default on), only for the newest pass of an area
 
 ### Detection Clustering
 Scans the detection batch for nearby fires (within 500m / 2 hours) and counts the distinct satellite passes among them. A pass is one satellite's detections whose acquisition times are chained by gaps of at most 15 minutes, so adjacent pixels of one overpass count once. Another satellite, or another overpass of the same satellite (about 100 minutes later), counts as a separate pass. A detection is corroborated when at least one other pass is nearby. Corroborated detections are flagged in remarks and callsign (`[Nx]`), and `cluster_size` holds the number of distinct passes, including the detection's own.
@@ -47,6 +48,15 @@ With `SHOW_FOOTPRINT` enabled, the footprint polygon line and fill are coloured 
 | 6 to < 12 h | `rgb(255, 180, 0)` |
 | 12 to < 24 h | `rgb(255, 230, 175)` |
 | >= 24 h | `rgb(255, 255, 190)` |
+### Aggregated Icons
+With `SHOW_FOOTPRINT` enabled, every pixel still gets its footprint polygon, but the fire icons are aggregated (`AGGREGATE_ICONS`, default on) so a fire of hundreds of pixels is not hundreds of icons. The per-pixel `FIRMS Detection - FRP: <x>` points are not sent then. The per-pixel FRP, confidence and remarks stay on the footprint polygons, so tapping a polygon still shows them. With `SHOW_FOOTPRINT` off (the default) there are no polygons and the per-pixel icons are kept, because the per-pixel detail would otherwise be lost. `AGGREGATE_ICONS` false or `AGGREGATE_RADIUS_M` 0 also keep one icon per pixel.
+- **Grouping:** pixels of the same satellite and the same pass whose centres are within `AGGREGATE_RADIUS_M` (default 750 m) of each other form one cluster, single link (a chain of pixels each within the radius of the next is one cluster). A pass is as in the detection clustering: one satellite's acquisition times chained by gaps of at most 15 minutes, so both granules of an overpass are one pass. Different satellites and different overpasses never merge. The default of 750 m closes the gaps between neighbouring pixels at the swath edge (about 580 m) without joining separate fires.
+- **Placement:** the icon is at the centroid of the pixel centres. When the centroid is not inside the footprint polygon of one of the cluster's own pixels, it moves to the centre of the cluster's pixel nearest to the centroid.
+- **Newest pass only:** a cluster gets an icon only when no newer pass (any satellite, with a later acquisition time) has a pixel within `AGGREGATE_RADIUS_M` of one of its pixels. Older passes keep their footprint polygons and lose the icon, so the icons of the several passes over one fire do not stack. A newer pass that is itself hidden by an even newer one still hides the older ones.
+- **UID:** `cluster_` plus the fireId of the cluster's strongest pixel (highest FRP; ties: lowest latitude, then lowest longitude). It stays the same when a weaker pixel joins or leaves and when the second granule of the pass arrives, and changes only when the strongest pixel changes. The old icon then expires with its 5 minute stale. A footprint polygon has the UID of its cluster as `parent_id`, also when the cluster's icon is hidden by a newer pass.
+- **Icon:** the callsign is `FIRMS Detection - <n> px, max FRP <x> MW, total <y> MW, <satellite> <hh:mm>Z [<age> h]`, with the time of the latest granule in UTC. The metadata keeps the keys of a per-pixel point (`frp` is the cluster maximum, `acq_*` and `time_since_detection` are those of the latest granule, `cluster_size` is the highest of its pixels) and adds `pixel_count`, `frp_max`, `frp_sum` and `low_confidence_pixels`. The remarks list the first and latest granule of the pass, the pixel count and the max and total FRP.
+- **Total FRP:** `frp_sum` is the plain sum of the FRP of the kept pixels. Adjacent VIIRS pixels often have the same FRP value. According to the VIIRS 375 m algorithm description a 750 m retrieval is divided among its coincident 375 m pixels, so the values are shares and the plain sum is the better total (not verified against the M-band data); it is a lower bound when pixels were dropped by the confidence or FRP filters. The maximum is the highest single-pixel value, which is a fraction of the FRP of its 750 m cell.
+
 ### Detection Filters
 A detection is published when all of these hold:
 - Its acquisition time is at most `MAX_AGE_HOURS` ago (default 24; the NASA feeds only hold 24 hours, so a larger value has no effect).
@@ -152,6 +162,8 @@ export FRP_KEEP_MW="10"
 export FRP_CORROBORATED_MIN_MW="1"
 export LOW_CONFIDENCE_NEIGHBOUR_M="1000"
 export SHOW_FOOTPRINT="false"
+export AGGREGATE_ICONS="true"
+export AGGREGATE_RADIUS_M="750"
 export FIRE_SEASON_AWARE="true"
 ```
 
@@ -167,6 +179,8 @@ export FIRE_SEASON_AWARE="true"
 | `FRP_CORROBORATED_MIN_MW` | `1` | (default) | Minimum FRP in MW for a detection that a different satellite pass corroborates. Must not be higher than `FRP_KEEP_MW`; otherwise the task fails with an error. |
 | `LOW_CONFIDENCE_NEIGHBOUR_M` | `1000` | (default) | Distance in metres within which a detection below `MIN_CONFIDENCE` is kept when an accepted detection lies near it (any pass in the age window; kept detections are not neighbours themselves). It still needs `FRP_CORROBORATED_MIN_MW`. `0` turns the rule off. |
 | `SHOW_FOOTPRINT` | `false` | `false` | Show fire pixel footprint polygon on map. |
+| `AGGREGATE_ICONS` | `true` | (default) | Publish one fire icon per cluster of pixels of one satellite pass (and only for the newest pass of an area) instead of one per pixel. Only takes effect with `SHOW_FOOTPRINT` on; without footprints the per-pixel icons are kept. `false` publishes one icon per pixel. |
+| `AGGREGATE_RADIUS_M` | `750` | (default) | Distance in metres within which pixel centres of a pass are grouped into one icon, and within which a newer pass hides the icon of an older one. `0` publishes one icon per pixel. |
 | `FIRE_SEASON_AWARE` | `false` | `true` | Enable FENZ fire season lookups (no key required). |
 
 To run the task, ensure the local [CloudTAK](https://github.com/TAK-NZ/CloudTAK/) server is running and then run with typescript runtime

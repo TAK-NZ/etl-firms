@@ -1,0 +1,1634 @@
+{
+ "note": "Output of the per-pixel icon publishing of v1.4.2 (before AGGREGATE_ICONS) for every 13th pixel of west-melton-pixels.json, at its now. Generated from v1.4.2 task.ts",
+ "pixelIndexStep": 13,
+ "footprintOff": [
+  {
+   "id": "VIIRS NOAA-20_2026-12-25_0156_-37.202_174.724",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 10.15 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-25T01:56:00.000Z",
+    "start": "2026-12-25T01:56:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0156",
+     "acq_datetime": "2026-12-25T01:56:00Z",
+     "brightness": 330,
+     "confidence": 40,
+     "brightness_2": 330,
+     "frp": 10.15,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "low_confidence_kept": true,
+     "low_confidence_anchor_m": 500
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 01:56:00.000\nAcquisition (NZT): 25/12/2026, 2:56:00 pm\nConfidence: 40%\nBrightness temperature: 330\nFire Radiative Power (FRP): 10.15\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)\nLow confidence, kept because an accepted detection is within 500 m",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     174.72417,
+     -37.20221
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-25_0153_-43.467_172.367",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 7.84 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-25T01:53:00.000Z",
+    "start": "2026-12-25T01:53:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0153",
+     "acq_datetime": "2026-12-25T01:53:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 7.84,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 01:53:00.000\nAcquisition (NZT): 25/12/2026, 2:53:00 pm\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 7.84\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.36678,
+     -43.46709
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.496_172.379",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 9.86 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 9.86,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 9.86\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.37857,
+     -43.49619
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.487_172.391",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 8.89 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 8.89,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 8.89\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.39114,
+     -43.48746
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.482_172.403",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 13.14",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 13.14,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 1
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 13.14",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.40282,
+     -43.48211
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.475_172.374",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 78.97 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 80,
+     "brightness_2": 330,
+     "frp": 78.97,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 80%\nBrightness temperature: 330\nFire Radiative Power (FRP): 78.97\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.3741,
+     -43.47455
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.466_172.366",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 1.92 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 1.92,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 1.92\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.36604,
+     -43.46641
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.438_172.312",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 3.47 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 3.47,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 3.47\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.31232,
+     -43.43782
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-25_0236_-43.468_172.412",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 12.33 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-25T02:36:00.000Z",
+    "start": "2026-12-25T02:36:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0236",
+     "acq_datetime": "2026-12-25T02:36:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 12.33,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 02:36:00.000\nAcquisition (NZT): 25/12/2026, 3:36:00 pm\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 12.33\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.41191,
+     -43.46824
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.478_172.385",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 10.65 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 10.65,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 10.65\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.38467,
+     -43.47813
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.445_172.317",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 7.31 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 7.31,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 7.31\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.31665,
+     -43.44508
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.490_172.371",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 42.19 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 42.19,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 42.19\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.3712,
+     -43.49018
+    ]
+   }
+  }
+ ],
+ "footprintOn": [
+  {
+   "id": "VIIRS NOAA-20_2026-12-25_0156_-37.202_174.724",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 10.15 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-25T01:56:00.000Z",
+    "start": "2026-12-25T01:56:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0156",
+     "acq_datetime": "2026-12-25T01:56:00Z",
+     "brightness": 330,
+     "confidence": 40,
+     "brightness_2": 330,
+     "frp": 10.15,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "low_confidence_kept": true,
+     "low_confidence_anchor_m": 500
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 01:56:00.000\nAcquisition (NZT): 25/12/2026, 2:56:00 pm\nConfidence: 40%\nBrightness temperature: 330\nFire Radiative Power (FRP): 10.15\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)\nLow confidence, kept because an accepted detection is within 500 m",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     174.72417,
+     -37.20221
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-25_0156_-37.202_174.724_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-20",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#E66400",
+    "fill": "#E66400",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-25T01:56:00.000Z",
+    "start": "2026-12-25T01:56:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0156",
+     "acq_datetime": "2026-12-25T01:56:00Z",
+     "brightness": 330,
+     "confidence": 40,
+     "brightness_2": 330,
+     "frp": 10.15,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "low_confidence_kept": true,
+     "low_confidence_anchor_m": 500,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-20_2026-12-25_0156_-37.202_174.724"
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 01:56:00.000\nAcquisition (NZT): 25/12/2026, 2:56:00 pm\nConfidence: 40%\nBrightness temperature: 330\nFire Radiative Power (FRP): 10.15\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)\nLow confidence, kept because an accepted detection is within 500 m",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       174.72205534902344,
+       -37.20389433345311
+      ],
+      [
+       174.72628465097654,
+       -37.20389433345311
+      ],
+      [
+       174.72628465097654,
+       -37.200525666546895
+      ],
+      [
+       174.72205534902344,
+       -37.200525666546895
+      ],
+      [
+       174.72205534902344,
+       -37.20389433345311
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-25_0153_-43.467_172.367",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 7.84 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-25T01:53:00.000Z",
+    "start": "2026-12-25T01:53:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0153",
+     "acq_datetime": "2026-12-25T01:53:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 7.84,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 01:53:00.000\nAcquisition (NZT): 25/12/2026, 2:53:00 pm\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 7.84\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.36678,
+     -43.46709
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-25_0153_-43.467_172.367_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-20",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#E66400",
+    "fill": "#E66400",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-25T01:53:00.000Z",
+    "start": "2026-12-25T01:53:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0153",
+     "acq_datetime": "2026-12-25T01:53:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 7.84,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-20_2026-12-25_0153_-43.467_172.367"
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 01:53:00.000\nAcquisition (NZT): 25/12/2026, 2:53:00 pm\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 7.84\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.3644592450737,
+       -43.468774333453105
+      ],
+      [
+       172.3691007549263,
+       -43.468774333453105
+      ],
+      [
+       172.3691007549263,
+       -43.46540566654689
+      ],
+      [
+       172.3644592450737,
+       -43.46540566654689
+      ],
+      [
+       172.3644592450737,
+       -43.468774333453105
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.496_172.379",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 9.86 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 9.86,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 9.86\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.37857,
+     -43.49619
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.496_172.379_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-20",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 9.86,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-20_2026-12-24_1335_-43.496_172.379"
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 9.86\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.37624812698687,
+       -43.497874333453105
+      ],
+      [
+       172.38089187301313,
+       -43.497874333453105
+      ],
+      [
+       172.38089187301313,
+       -43.49450566654689
+      ],
+      [
+       172.37624812698687,
+       -43.49450566654689
+      ],
+      [
+       172.37624812698687,
+       -43.497874333453105
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.487_172.391",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 8.89 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 8.89,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 8.89\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.39114,
+     -43.48746
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.487_172.391_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-20",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 8.89,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-20_2026-12-24_1335_-43.487_172.391"
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 8.89\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.38881846258892,
+       -43.489144333453105
+      ],
+      [
+       172.3934615374111,
+       -43.489144333453105
+      ],
+      [
+       172.3934615374111,
+       -43.48577566654689
+      ],
+      [
+       172.38881846258892,
+       -43.48577566654689
+      ],
+      [
+       172.38881846258892,
+       -43.489144333453105
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.482_172.403",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 13.14",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 13.14,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 1
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 13.14",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.40282,
+     -43.48211
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.482_172.403_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-20",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 13.14,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 1,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-20_2026-12-24_1335_-43.482_172.403"
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 13.14",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.4004986681811,
+       -43.483794333453105
+      ],
+      [
+       172.4051413318189,
+       -43.483794333453105
+      ],
+      [
+       172.4051413318189,
+       -43.48042566654689
+      ],
+      [
+       172.4004986681811,
+       -43.48042566654689
+      ],
+      [
+       172.4004986681811,
+       -43.483794333453105
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.475_172.374",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 78.97 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 80,
+     "brightness_2": 330,
+     "frp": 78.97,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 80%\nBrightness temperature: 330\nFire Radiative Power (FRP): 78.97\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.3741,
+     -43.47455
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.475_172.374_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-20",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 80,
+     "brightness_2": 330,
+     "frp": 78.97,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-20_2026-12-24_1335_-43.475_172.374"
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 80%\nBrightness temperature: 330\nFire Radiative Power (FRP): 78.97\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.37177895860358,
+       -43.47623433345311
+      ],
+      [
+       172.3764210413964,
+       -43.47623433345311
+      ],
+      [
+       172.3764210413964,
+       -43.472865666546895
+      ],
+      [
+       172.37177895860358,
+       -43.472865666546895
+      ],
+      [
+       172.37177895860358,
+       -43.47623433345311
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.466_172.366",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 1.92 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 1.92,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 1.92\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.36604,
+     -43.46641
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.466_172.366_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-20",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 1.92,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-20_2026-12-24_1335_-43.466_172.366"
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 1.92\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.36371927118077,
+       -43.46809433345311
+      ],
+      [
+       172.36836072881923,
+       -43.46809433345311
+      ],
+      [
+       172.36836072881923,
+       -43.4647256665469
+      ],
+      [
+       172.36371927118077,
+       -43.4647256665469
+      ],
+      [
+       172.36371927118077,
+       -43.46809433345311
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.438_172.312",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 3.47 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 3.47,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 3.47\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.31232,
+     -43.43782
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-20_2026-12-24_1335_-43.438_172.312_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-20",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T13:35:00.000Z",
+    "start": "2026-12-24T13:35:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-20",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1335",
+     "acq_datetime": "2026-12-24T13:35:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 3.47,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-20_2026-12-24_1335_-43.438_172.312"
+    },
+    "remarks": "Satellite: VIIRS NOAA-20\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 13:35:00.000\nAcquisition (NZT): 25/12/2026, 2:35:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 3.47\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.31000036800322,
+       -43.43950433345311
+      ],
+      [
+       172.31463963199678,
+       -43.43950433345311
+      ],
+      [
+       172.31463963199678,
+       -43.436135666546896
+      ],
+      [
+       172.31000036800322,
+       -43.436135666546896
+      ],
+      [
+       172.31000036800322,
+       -43.43950433345311
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-25_0236_-43.468_172.412",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 12.33 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-25T02:36:00.000Z",
+    "start": "2026-12-25T02:36:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0236",
+     "acq_datetime": "2026-12-25T02:36:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 12.33,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 02:36:00.000\nAcquisition (NZT): 25/12/2026, 3:36:00 pm\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 12.33\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.41191,
+     -43.46824
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-25_0236_-43.468_172.412_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-21",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#E66400",
+    "fill": "#E66400",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-25T02:36:00.000Z",
+    "start": "2026-12-25T02:36:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "3-6",
+     "acq_date": "2026-12-25",
+     "acq_time": "0236",
+     "acq_datetime": "2026-12-25T02:36:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 12.33,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-21_2026-12-25_0236_-43.468_172.412"
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 3-6 hours\nAcquisition (UTC): 2026-12-25 02:36:00.000\nAcquisition (NZT): 25/12/2026, 3:36:00 pm\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 12.33\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.40958920091992,
+       -43.46992433345311
+      ],
+      [
+       172.4142307990801,
+       -43.46992433345311
+      ],
+      [
+       172.4142307990801,
+       -43.466555666546896
+      ],
+      [
+       172.40958920091992,
+       -43.466555666546896
+      ],
+      [
+       172.40958920091992,
+       -43.46992433345311
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.478_172.385",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 10.65 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 10.65,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 10.65\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.38467,
+     -43.47813
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.478_172.385_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-21",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 10.65,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-21_2026-12-24_1240_-43.478_172.385"
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 10.65\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.38234882108958,
+       -43.479814333453106
+      ],
+      [
+       172.38699117891042,
+       -43.479814333453106
+      ],
+      [
+       172.38699117891042,
+       -43.476445666546894
+      ],
+      [
+       172.38234882108958,
+       -43.476445666546894
+      ],
+      [
+       172.38234882108958,
+       -43.479814333453106
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.445_172.317",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 7.31 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 7.31,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 7.31\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.31665,
+     -43.44508
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.445_172.317_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-21",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 7.31,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-21_2026-12-24_1240_-43.445_172.317"
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 7.31\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.3143300896346,
+       -43.4467643334531
+      ],
+      [
+       172.3189699103654,
+       -43.4467643334531
+      ],
+      [
+       172.3189699103654,
+       -43.44339566654689
+      ],
+      [
+       172.3143300896346,
+       -43.44339566654689
+      ],
+      [
+       172.3143300896346,
+       -43.4467643334531
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.490_172.371",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Detection - FRP: 42.19 [2x]",
+    "type": "a-f-X-i",
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "icon": "bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png",
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 42.19,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 42.19\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     172.3712,
+     -43.49018
+    ]
+   }
+  },
+  {
+   "id": "VIIRS NOAA-21_2026-12-24_1240_-43.490_172.371_footprint",
+   "type": "Feature",
+   "properties": {
+    "marti_archive": false,
+    "callsign": "FIRMS Footprint - VIIRS NOAA-21",
+    "type": "a-f-X-i",
+    "marker-color": "#808080",
+    "marker-opacity": 0,
+    "stroke": "#FFE6AF",
+    "fill": "#FFE6AF",
+    "fill-opacity": 0.3,
+    "stroke-width": 1.5,
+    "time": "2026-12-24T12:40:00.000Z",
+    "start": "2026-12-24T12:40:00.000Z",
+    "stale": 300000,
+    "metadata": {
+     "satellite": "VIIRS NOAA-21",
+     "time_since_detection": "12-24",
+     "acq_date": "2026-12-24",
+     "acq_time": "1240",
+     "acq_datetime": "2026-12-24T12:40:00Z",
+     "brightness": 330,
+     "confidence": 60,
+     "brightness_2": 330,
+     "frp": 42.19,
+     "daynight": "D",
+     "version": "2.0",
+     "cluster_size": 2,
+     "pixel_size": 375,
+     "parent_id": "VIIRS NOAA-21_2026-12-24_1240_-43.490_172.371"
+    },
+    "remarks": "Satellite: VIIRS NOAA-21\nTime since detection: 12-24 hours\nAcquisition (UTC): 2026-12-24 12:40:00.000\nAcquisition (NZT): 25/12/2026, 1:40:00 am\nConfidence: 60%\nBrightness temperature: 330\nFire Radiative Power (FRP): 42.19\nCorroborated: 2 satellite passes within 500m/2h (VIIRS NOAA-20, VIIRS NOAA-21)",
+    "archived": false
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       172.36887835804177,
+       -43.49186433345311
+      ],
+      [
+       172.3735216419582,
+       -43.49186433345311
+      ],
+      [
+       172.3735216419582,
+       -43.488495666546896
+      ],
+      [
+       172.36887835804177,
+       -43.488495666546896
+      ],
+      [
+       172.36887835804177,
+       -43.49186433345311
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
