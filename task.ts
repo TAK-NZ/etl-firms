@@ -177,21 +177,48 @@ export const HIDDEN_MARKER_PROPERTIES = {
 
 /** Same marker type as the detection point, not a `u-*` drawing type */
 export const FOOTPRINT_TYPE = 'a-f-X-i';
+/**
+ * Footprint colour by detection age, from the CloudTAK "HOURS" legend. A band applies to an age
+ * below `maxHours` (upper bound exclusive, lower bound inclusive); the last band has no upper bound
+ */
+export const FOOTPRINT_AGE_LEGEND: ReadonlyArray<{ maxHours: number; color: string }> = [
+    { maxHours: 1, color: '#A80000' },        // < 1 h: rgb(168, 0, 0)
+    { maxHours: 3, color: '#EB0000' },        // 1 to < 3 h: rgb(235, 0, 0)
+    { maxHours: 6, color: '#E66400' },        // 3 to < 6 h: rgb(230, 100, 0)
+    { maxHours: 12, color: '#FFB400' },       // 6 to < 12 h: rgb(255, 180, 0)
+    { maxHours: 24, color: '#FFE6AF' },       // 12 to < 24 h: rgb(255, 230, 175)
+    { maxHours: Infinity, color: '#FFFFBE' }  // >= 24 h: rgb(255, 255, 190)
+];
+/** Hex colour of a footprint for a detection of the given age in hours. A negative age (acquisition time in the future) counts as under 1 hour */
+export function footprintAgeColor(ageHours: number): string {
+    return FOOTPRINT_AGE_LEGEND.find(band => ageHours < band.maxHours)!.color;
+}
+/** Footprint fill opacity (30%) */
+export const FOOTPRINT_FILL_OPACITY = 0.3;
+/**
+ * Footprint line width, in the unit of the CoT `strokeWeight`. Before it was not set, so
+ * @tak-ps/node-cot used its default of 3
+ */
+export const FOOTPRINT_STROKE_WIDTH = 1.5;
 
 /**
  * The satellite pixel footprint of a detection. It has the same `stale` as the
- * detection point, so the footprint and the point expire together
+ * detection point, so the footprint and the point expire together. Its line and fill are
+ * coloured by the age of the detection at `now` (epoch milliseconds, captured once per run),
+ * see `FOOTPRINT_AGE_LEGEND`
  */
 export function footprintFeature(opts: {
     fireId: string;
     satellite: string;
     acqTime: Date;
+    now: number;
     pixelSize: number;
     metadata: Record<string, unknown>;
     remarks: string;
     ring: [number, number][];
 }) {
-    const { fireId, satellite, acqTime, pixelSize, metadata, remarks, ring } = opts;
+    const { fireId, satellite, acqTime, now, pixelSize, metadata, remarks, ring } = opts;
+    const color = footprintAgeColor((now - acqTime.getTime()) / 3600000);
     return {
         id: `${fireId}_footprint`,
         type: 'Feature' as const,
@@ -202,6 +229,12 @@ export function footprintFeature(opts: {
             callsign: `FIRMS Footprint - ${satellite}`,
             type: FOOTPRINT_TYPE,
             ...HIDDEN_MARKER_PROPERTIES,
+            // Polygon style, read by @tak-ps/node-cot as strokeColor, fillColor and strokeWeight.
+            // stroke-opacity is not set, so node-cot uses its default of 128/255 (about 50%)
+            stroke: color,
+            fill: color,
+            'fill-opacity': FOOTPRINT_FILL_OPACITY,
+            'stroke-width': FOOTPRINT_STROKE_WIDTH,
             time: acqTime.toISOString(),
             start: acqTime.toISOString(),
             stale: COT_STALE_MS,
@@ -757,6 +790,7 @@ export default class Task extends ETL {
                         fireId,
                         satellite: fire.satellite,
                         acqTime,
+                        now,
                         pixelSize,
                         metadata,
                         remarks,
