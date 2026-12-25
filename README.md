@@ -31,6 +31,7 @@ Data is fetched from the public Australia/New Zealand KMZ fire footprint files (
 - Deduplicates detections across sources, keeping highest confidence
 - Drops detections older than `MAX_AGE_HOURS` (default 24)
 - Filters by minimum confidence and fire radiative power (FRP), where corroboration by another satellite pass lowers the FRP needed
+- Keeps low-confidence detections that lie close to an accepted detection (`LOW_CONFIDENCE_NEIGHBOUR_M`, default 1000 m)
 - Optional fire pixel footprint polygons (375m VIIRS, 1km MODIS), coloured by the age of the detection
 
 ### Detection Clustering
@@ -53,6 +54,15 @@ A detection is published when all of these hold:
 - Its FRP is at least `FRP_KEEP_MW` (default 10 MW), or it is corroborated by a different satellite pass and its FRP is at least `FRP_CORROBORATED_MIN_MW` (default 1 MW).
 
 `FRP_CORROBORATED_MIN_MW` must not be higher than `FRP_KEEP_MW`. The task stops with an error naming both values when it is, instead of running with a combination where corroboration would do nothing.
+
+#### Low-confidence detections near an accepted detection
+In daytime, VIIRS marks weak pixels at the edge or tail of a burning area as `Low` confidence (mapped to 40), so the confidence filter leaves gaps in the fire perimeter. A detection below `MIN_CONFIDENCE` is therefore also published when:
+- an accepted detection lies within `LOW_CONFIDENCE_NEIGHBOUR_M` metres of it (default 1000), from any pass in the `MAX_AGE_HOURS` window and not only the same pass, and
+- its FRP is at least `FRP_CORROBORATED_MIN_MW`. The nearby accepted detection counts as corroboration, so the 2 hour window of the clustering does not apply to it.
+
+An accepted detection is one that passes the age, confidence and FRP rules on its own, inside `BBOX`. Detections dropped by the age filter or outside `BBOX` are never neighbours. The rule does not chain: a low-confidence detection that is kept this way is not a neighbour for other low-confidence detections, so the rule cannot grow outwards one pixel at a time. A low-confidence detection with no accepted detection within the distance is still dropped, as is one below the FRP minimum.
+
+A detection kept by this rule has the remark `Low confidence, kept because an accepted detection is within <n> m` and the metadata `low_confidence_kept: true` and `low_confidence_anchor_m` (distance to the nearest accepted detection). `cluster_size` and the `[Nx]` callsign suffix still count distinct passes only. Set `LOW_CONFIDENCE_NEIGHBOUR_M` to 0 to turn the rule off. With `MIN_CONFIDENCE` at 40 or lower, VIIRS `Low` detections already pass the confidence filter, so the rule only matters for MODIS detections below that value.
 
 ### Fire Season Awareness
 Queries FENZ fire season status for each detection location:
@@ -140,6 +150,7 @@ export MIN_CONFIDENCE="40"
 export MAX_AGE_HOURS="24"
 export FRP_KEEP_MW="10"
 export FRP_CORROBORATED_MIN_MW="1"
+export LOW_CONFIDENCE_NEIGHBOUR_M="1000"
 export SHOW_FOOTPRINT="false"
 export FIRE_SEASON_AWARE="true"
 ```
@@ -154,6 +165,7 @@ export FIRE_SEASON_AWARE="true"
 | `MAX_AGE_HOURS` | `24` | (default) | Maximum age in hours of a detection, from its acquisition time. The NASA feeds hold 24 hours, so a larger value has no effect. |
 | `FRP_KEEP_MW` | `10` | (default) | FRP in MW at or above which a detection is kept without corroboration. |
 | `FRP_CORROBORATED_MIN_MW` | `1` | (default) | Minimum FRP in MW for a detection that a different satellite pass corroborates. Must not be higher than `FRP_KEEP_MW`; otherwise the task fails with an error. |
+| `LOW_CONFIDENCE_NEIGHBOUR_M` | `1000` | (default) | Distance in metres within which a detection below `MIN_CONFIDENCE` is kept when an accepted detection lies near it (any pass in the age window; kept detections are not neighbours themselves). It still needs `FRP_CORROBORATED_MIN_MW`. `0` turns the rule off. |
 | `SHOW_FOOTPRINT` | `false` | `false` | Show fire pixel footprint polygon on map. |
 | `FIRE_SEASON_AWARE` | `false` | `true` | Enable FENZ fire season lookups (no key required). |
 

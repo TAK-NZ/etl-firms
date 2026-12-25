@@ -29,6 +29,11 @@ const Environment = Type.Object({
         default: 1,
         description: 'Minimum fire radiative power (MW) for a detection that a different satellite pass corroborates. Must not be higher than FRP_KEEP_MW'
     }),
+    LOW_CONFIDENCE_NEIGHBOUR_M: Type.Number({
+        default: 1000,
+        minimum: 0,
+        description: 'Distance (in metres) within which a detection below MIN_CONFIDENCE is kept when an accepted detection (one that passes the confidence, age and FRP rules on its own) lies near it, at any time in the MAX_AGE_HOURS window. It still needs an FRP of at least FRP_CORROBORATED_MIN_MW. A kept low-confidence detection is not itself such a neighbour. 0 turns the rule off'
+    }),
     SHOW_FOOTPRINT: Type.Boolean({
         default: false,
         description: 'Show fire pixel footprint as a square (375m for VIIRS, 1km for MODIS)'
@@ -88,6 +93,8 @@ const FireDetectionSchema = Type.Object({
     latitude: Type.Number({ description: 'Latitude' }),
     longitude: Type.Number({ description: 'Longitude' }),
     cluster_size: Type.Optional(Type.Number({ description: 'Number of distinct satellite passes with a detection within 500m/2h (including the detection itself)' })),
+    low_confidence_kept: Type.Optional(Type.Boolean({ description: 'True when the detection is below MIN_CONFIDENCE and was kept only because an accepted detection lies within LOW_CONFIDENCE_NEIGHBOUR_M' })),
+    low_confidence_anchor_m: Type.Optional(Type.Number({ description: 'Distance (m, rounded) to the nearest accepted detection that let a low-confidence detection through (only set with low_confidence_kept)' })),
     fire_season: Type.Optional(Type.String({ description: 'FENZ fire season status (Open, Restricted, Prohibited) (when FIRE_SEASON_AWARE is enabled)' }))
 });
 
@@ -108,6 +115,13 @@ interface FireData {
     daynight: string;
 }
 
+/** A detection that passed the filters. `lowConfidenceAnchorM` is only set for one kept by the low-confidence neighbour rule */
+interface SelectedFire {
+    fire: FireData;
+    cluster: ClusterResult;
+    /** Distance (m) to the nearest accepted detection that let this low-confidence detection through */
+    lowConfidenceAnchorM?: number;
+}
 export interface FrpThresholds {
     /** A detection with at least this FRP (MW) is kept without corroboration */
     FRP_KEEP_MW: number;
@@ -149,6 +163,17 @@ export function keepDetection(frp: number, corroborated: boolean, thresholds: Fr
     return frp >= thresholds.FRP_KEEP_MW || (corroborated && frp >= thresholds.FRP_CORROBORATED_MIN_MW);
 }
 
+/**
+ * Remark and metadata that mark a detection kept by the low-confidence neighbour rule, given the
+ * distance (m) to the nearest accepted detection
+ */
+export function lowConfidenceMarker(anchorM: number): { remark: string; metadata: { low_confidence_kept: true; low_confidence_anchor_m: number } } {
+    const distance = Math.round(anchorM);
+    return {
+        remark: `Low confidence, kept because an accepted detection is within ${distance} m`,
+        metadata: { low_confidence_kept: true, low_confidence_anchor_m: distance }
+    };
+}
 /** Icon of the detection point: `<iconset uid>:<path>`, the GEMA NZEM Symbology Set fire icon */
 export const FIRE_ICON = 'bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png';
 /**
@@ -425,9 +450,7 @@ export default class Task extends ETL {
             const otherTime = acquisitionTime(other);
             if (Math.abs(fireTime - otherTime) > Task.CLUSTER_TIME_HOURS * 3600000) continue;
 
-            const dLat = (fire.latitude - other.latitude) * Task.METERS_PER_DEGREE;
-            const dLon = (fire.longitude - other.longitude) * Task.METERS_PER_DEGREE * Math.cos(fire.latitude * Math.PI / 180);
-            if (Math.sqrt(dLat * dLat + dLon * dLon) <= Task.CLUSTER_RADIUS_M) {
+            if (Task.distanceM(fire, other) <= Task.CLUSTER_RADIUS_M) {
                 members.push({ satellite: other.satellite, time: otherTime });
             }
         }
@@ -451,22 +474,76 @@ export default class Task extends ETL {
         };
     }
 
+    /** Distance in metres between two detections, an equirectangular approximation as used for clustering */
+    private static distanceM(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
+        const dLat = (a.latitude - b.latitude) * Task.METERS_PER_DEGREE;
+        const dLon = (a.longitude - b.longitude) * Task.METERS_PER_DEGREE * Math.cos(a.latitude * Math.PI / 180);
+        return Math.sqrt(dLat * dLat + dLon * dLon);
+    }
+
+    /**
+     * Distance in metres from `fire` to the nearest of `anchors` within `radiusM`, or null when
+     * there is none. `anchors` must be sorted by latitude: a binary search narrows them to the
+     * latitude band of `fire`, so a few low-confidence detections do not scan thousands of anchors
+     */
+    private nearestAnchorM(fire: FireData, anchors: FireData[], radiusM: number): number | null {
+        const radiusDeg = radiusM / Task.METERS_PER_DEGREE;
+        let lo = 0;
+        let hi = anchors.length;
+        while (lo < hi) {
+            const mid = (lo + hi) >> 1;
+            if (anchors[mid].latitude < fire.latitude - radiusDeg) lo = mid + 1;
+            else hi = mid;
+        }
+        let nearest: number | null = null;
+        for (let i = lo; i < anchors.length && anchors[i].latitude <= fire.latitude + radiusDeg; i++) {
+            const distance = Task.distanceM(fire, anchors[i]);
+            if (distance <= radiusM && (nearest === null || distance < nearest)) nearest = distance;
+        }
+        return nearest;
+    }
+
     /**
      * The detections to publish: those no older than MAX_AGE_HOURS, with at least MIN_CONFIDENCE,
-     * and passing the FRP rule (see keepDetection)
+     * and passing the FRP rule (see keepDetection). These are the accepted detections.
+     *
+     * A detection below MIN_CONFIDENCE is also kept when an accepted detection lies within
+     * LOW_CONFIDENCE_NEIGHBOUR_M of it, from any pass in the MAX_AGE_HOURS window, and its FRP is at
+     * least FRP_CORROBORATED_MIN_MW (the accepted neighbour counts as corroboration). Only accepted
+     * detections are neighbours: a kept low-confidence detection never is, so the rule cannot
+     * spread outwards one pixel at a time. The input is already limited to BBOX and detections
+     * dropped by the age filter are not neighbours either. 0 turns the rule off.
+     * The order of `fires` is kept
      */
-    private selectFires(fires: FireData[], env: FrpThresholds & { MAX_AGE_HOURS: number; MIN_CONFIDENCE: number }, now: number): Array<{ fire: FireData; cluster: ClusterResult }> {
+    private selectFires(fires: FireData[], env: FrpThresholds & { MAX_AGE_HOURS: number; MIN_CONFIDENCE: number; LOW_CONFIDENCE_NEIGHBOUR_M: number }, now: number): SelectedFire[] {
         const fresh = fires.filter(fire => isWithinMaxAge(fire, env.MAX_AGE_HOURS, now));
         console.log(`Removed ${fires.length - fresh.length} detections older than ${env.MAX_AGE_HOURS} hours`);
-
-        const selected: Array<{ fire: FireData; cluster: ClusterResult }> = [];
-        for (const fire of fresh) {
-            if (fire.confidence < env.MIN_CONFIDENCE) continue;
+        const decided: Array<SelectedFire | null> = [];
+        const anchors: FireData[] = [];
+        const candidates: number[] = [];
+        fresh.forEach((fire, index) => {
+            decided.push(null);
+            if (fire.confidence < env.MIN_CONFIDENCE) {
+                // Below the FRP floor even a neighbour could not keep it
+                if (env.LOW_CONFIDENCE_NEIGHBOUR_M > 0 && keepDetection(fire.frp, true, env)) candidates.push(index);
+                return;
+            }
             const cluster = this.findCluster(fire, fresh);
-            if (!keepDetection(fire.frp, cluster.corroborated, env)) continue;
-            selected.push({ fire, cluster });
+            if (!keepDetection(fire.frp, cluster.corroborated, env)) return;
+            decided[index] = { fire, cluster };
+            anchors.push(fire);
+        });
+        if (candidates.length > 0) {
+            anchors.sort((a, b) => a.latitude - b.latitude);
+            for (const index of candidates) {
+                const fire = fresh[index];
+                const distance = this.nearestAnchorM(fire, anchors, env.LOW_CONFIDENCE_NEIGHBOUR_M);
+                if (distance === null) continue;
+                decided[index] = { fire, cluster: this.findCluster(fire, fresh), lowConfidenceAnchorM: distance };
+            }
+            console.log(`Kept ${candidates.filter(index => decided[index]).length} of ${candidates.length} low-confidence detections near an accepted detection`);
         }
-        return selected;
+        return decided.filter((selected): selected is SelectedFire => selected !== null);
     }
 
     private parseKML(kmlContent: string, source: string, bbox: Bbox): FireData[] {
@@ -702,7 +779,7 @@ export default class Task extends ETL {
 
         const processedFeatures = new Map<string, typeof fc.features[number]>();
 
-        for (const { fire, cluster } of selected) {
+        for (const { fire, cluster, lowConfidenceAnchorM } of selected) {
             try {
                 const fireId = `${fire.satellite}_${fire.acq_date}_${String(fire.acq_time).padStart(4, '0')}_${fire.latitude.toFixed(3)}_${fire.longitude.toFixed(3)}`;
 
@@ -742,6 +819,9 @@ export default class Task extends ETL {
                     callsign += ` [${cluster.clusterSize}x]`;
                 }
 
+                if (lowConfidenceAnchorM !== undefined) {
+                    remarkLines.push(lowConfidenceMarker(lowConfidenceAnchorM).remark);
+                }
                 if (fireSeason) {
                     const fs = fireSeason;
                     remarkLines.push(`Fire Season: ${fs.season} (${fs.zone}, ${fs.district})`);
@@ -770,6 +850,9 @@ export default class Task extends ETL {
                     cluster_size: cluster.clusterSize
                 };
 
+                if (lowConfidenceAnchorM !== undefined) {
+                    Object.assign(metadata, lowConfidenceMarker(lowConfidenceAnchorM).metadata);
+                }
                 if (fireSeason) metadata.fire_season = fireSeason.season;
 
                 const feature = detectionFeature({
