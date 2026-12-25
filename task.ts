@@ -17,9 +17,17 @@ const Environment = Type.Object({
         default: 50,
         description: 'Minimum confidence percentage (0-100) for fire detections'
     }),
-    MIN_FRP: Type.Number({
-        default: 20,
-        description: 'Minimum Fire Radiative Power (MW) for fire detections'
+    MAX_AGE_HOURS: Type.Number({
+        default: 24,
+        description: 'Maximum age (in hours, from the acquisition time) of a fire detection to keep. The NASA FIRMS feeds only hold the last 24 hours, so a larger value has no effect'
+    }),
+    FRP_KEEP_MW: Type.Number({
+        default: 10,
+        description: 'Fire radiative power (MW) at or above which a detection is kept without corroboration'
+    }),
+    FRP_CORROBORATED_MIN_MW: Type.Number({
+        default: 1,
+        description: 'Minimum fire radiative power (MW) for a detection that a different satellite pass corroborates. Must not be higher than FRP_KEEP_MW'
     }),
     SHOW_FOOTPRINT: Type.Boolean({
         default: false,
@@ -36,7 +44,9 @@ const Environment = Type.Object({
 });
 
 interface ClusterResult {
+    /** At least one other satellite pass saw a detection within 500m/2h */
     corroborated: boolean;
+    /** Number of distinct satellite passes within 500m/2h, including the detection's own pass */
     clusterSize: number;
     satellites: string[];
 }
@@ -64,7 +74,7 @@ const EphemeralSchema = Type.Object({
 });
 
 const FireDetectionSchema = Type.Object({
-    satellite: Type.String({ description: 'Satellite name (MODIS, VIIRS S-NPP, VIIRS NOAA-20, VIIRS NOAA-21)' }),
+    satellite: Type.String({ description: 'Satellite name (MODIS, VIIRS NOAA-20, VIIRS NOAA-21)' }),
     time_since_detection: Type.String({ description: 'Time since detection in hours (< 1, 1-3, 3-6, 6-12, 12-24)' }),
     acq_date: Type.String({ description: 'Acquisition date (YYYY-MM-DD)' }),
     acq_time: Type.String({ description: 'Acquisition time (HHMM)' }),
@@ -77,7 +87,7 @@ const FireDetectionSchema = Type.Object({
     version: Type.String({ description: 'Data version' }),
     latitude: Type.Number({ description: 'Latitude' }),
     longitude: Type.Number({ description: 'Longitude' }),
-    cluster_size: Type.Optional(Type.Number({ description: 'Number of detections within 500m/2h' })),
+    cluster_size: Type.Optional(Type.Number({ description: 'Number of distinct satellite passes with a detection within 500m/2h (including the detection itself)' })),
     fire_season: Type.Optional(Type.String({ description: 'FENZ fire season status (Open, Restricted, Prohibited) (when FIRE_SEASON_AWARE is enabled)' }))
 });
 
@@ -98,6 +108,55 @@ interface FireData {
     daynight: string;
 }
 
+export interface FrpThresholds {
+    /** A detection with at least this FRP (MW) is kept without corroboration */
+    FRP_KEEP_MW: number;
+    /** A detection with at least this FRP (MW) is kept when a different satellite pass corroborates it */
+    FRP_CORROBORATED_MIN_MW: number;
+}
+/**
+ * Detections of one satellite whose acquisition times are chained by gaps of at most this many
+ * minutes belong to the same pass. One pass over NZ takes a few minutes, and the same satellite's
+ * next overpass is about 100 minutes later
+ */
+export const PASS_GAP_MINUTES = 15;
+
+/** Acquisition time of a detection, in epoch milliseconds */
+export function acquisitionTime(fire: { acq_date: string; acq_time: string }): number {
+    const hhmm = String(fire.acq_time).padStart(4, '0');
+    return new Date(`${fire.acq_date}T${hhmm.slice(0, 2)}:${hhmm.slice(2)}:00Z`).getTime();
+}
+
+/** Whether a detection was acquired no more than `maxAgeHours` before `now` */
+export function isWithinMaxAge(fire: { acq_date: string; acq_time: string }, maxAgeHours: number, now: number = Date.now()): boolean {
+    return now - acquisitionTime(fire) <= maxAgeHours * 3600000;
+}
+
+/**
+ * Throws when the corroborated minimum is higher than the keep threshold: a detection could then
+ * be dropped at an FRP where an uncorroborated one is kept, so the corroboration would do nothing
+ */
+export function assertFrpThresholds(env: FrpThresholds): void {
+    if (env.FRP_CORROBORATED_MIN_MW > env.FRP_KEEP_MW) {
+        throw new Error(`Invalid settings: FRP_CORROBORATED_MIN_MW (${env.FRP_CORROBORATED_MIN_MW}) must not be higher than FRP_KEEP_MW (${env.FRP_KEEP_MW})`);
+    }
+}
+/**
+ * FRP rule: keep a detection with an FRP of at least FRP_KEEP_MW, or one with an FRP of at
+ * least FRP_CORROBORATED_MIN_MW that a different satellite pass corroborates
+ */
+export function keepDetection(frp: number, corroborated: boolean, thresholds: FrpThresholds): boolean {
+    return frp >= thresholds.FRP_KEEP_MW || (corroborated && frp >= thresholds.FRP_CORROBORATED_MIN_MW);
+}
+
+/** Icon of the detection point: `<iconset uid>:<path>`, the GEMA NZEM Symbology Set fire icon */
+export const FIRE_ICON = 'bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png';
+/**
+ * CoT stale offset in milliseconds (5 minutes). @tak-ps/node-cot reads a numeric `stale` as an
+ * offset from now and falls back to 20 seconds when it is unset. A `stale` set in the layer's
+ * CloudTAK Field Mappings or Styles (in seconds) replaces this value
+ */
+export const COT_STALE_MS = 300 * 1000;
 /**
  * Properties that make a polygon marker invisible in ATAK.
  *
@@ -120,9 +179,8 @@ export const HIDDEN_MARKER_PROPERTIES = {
 export const FOOTPRINT_TYPE = 'a-f-X-i';
 
 /**
- * The satellite pixel footprint of a detection. Its `stale` is deliberately
- * not set here: like the detection point it takes the layer's stale setting,
- * so the footprint and the point expire together
+ * The satellite pixel footprint of a detection. It has the same `stale` as the
+ * detection point, so the footprint and the point expire together
  */
 export function footprintFeature(opts: {
     fireId: string;
@@ -138,11 +196,15 @@ export function footprintFeature(opts: {
         id: `${fireId}_footprint`,
         type: 'Feature' as const,
         properties: {
+            // Emitted as <marti archive="false"> so TAK Server does not archive these
+            // detections, which are re-submitted on every run
+            marti_archive: false,
             callsign: `FIRMS Footprint - ${satellite}`,
             type: FOOTPRINT_TYPE,
             ...HIDDEN_MARKER_PROPERTIES,
             time: acqTime.toISOString(),
             start: acqTime.toISOString(),
+            stale: COT_STALE_MS,
             metadata: { ...metadata, pixel_size: pixelSize, parent_id: fireId },
             remarks,
             archived: false
@@ -154,6 +216,43 @@ export function footprintFeature(opts: {
     };
 }
 
+/**
+ * The detection point. Unlike the footprint it carries the fire `icon`, which makes
+ * node-cot emit a `<usericon>`
+ */
+export function detectionFeature(opts: {
+    fireId: string;
+    callsign: string;
+    acqTime: Date;
+    latitude: number;
+    longitude: number;
+    metadata: Record<string, unknown>;
+    remarks: string;
+}) {
+    const { fireId, callsign, acqTime, latitude, longitude, metadata, remarks } = opts;
+    return {
+        id: fireId,
+        type: 'Feature' as const,
+        properties: {
+            // Emitted as <marti archive="false"> so TAK Server does not archive these
+            // detections, which are re-submitted on every run
+            marti_archive: false,
+            callsign,
+            type: 'a-f-X-i',
+            time: acqTime.toISOString(),
+            start: acqTime.toISOString(),
+            stale: COT_STALE_MS,
+            icon: FIRE_ICON,
+            metadata,
+            remarks,
+            archived: false
+        },
+        geometry: {
+            type: 'Point' as const,
+            coordinates: [longitude, latitude] as [number, number]
+        }
+    };
+}
 // The task publishes a single unnamed Output schema, which @tak-ps/etl exposes under this id.
 // A submission that names it is styled by the layer's CloudTAK Field Mappings for it; one that
 // does not is posted to the legacy /cot endpoint, which only applies the layer's legacy Styles
@@ -196,7 +295,6 @@ export default class Task extends ETL {
     static flow = [ DataFlowType.Incoming ];
     static invocation = [ InvocationType.Schedule ];
 
-    private static readonly FIRE_ICON = 'bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png';
     private static readonly METERS_PER_DEGREE = 111320;
     private static readonly CLUSTER_RADIUS_M = 500;
     private static readonly CLUSTER_TIME_HOURS = 2;
@@ -278,27 +376,64 @@ export default class Task extends ETL {
         }
     }
 
+    /**
+     * Counts the distinct satellite passes that saw a detection within 500m/2h of `fire`,
+     * including the pass of `fire` itself. Pixels of one pass (same satellite, acquisition
+     * times chained by gaps of at most PASS_GAP_MINUTES) count once, so adjacent pixels of a
+     * single overpass do not corroborate each other
+     */
     private findCluster(fire: FireData, allFires: FireData[]): ClusterResult {
-        const satellites = new Set<string>();
-        satellites.add(fire.satellite);
-        let neighbourCount = 0;
-        const fireTime = new Date(`${fire.acq_date}T${String(fire.acq_time).padStart(4, '0').slice(0, 2)}:${String(fire.acq_time).padStart(4, '0').slice(2)}:00Z`).getTime();
+        const members: Array<{ satellite: string; time: number }> = [{ satellite: fire.satellite, time: acquisitionTime(fire) }];
+        const fireTime = members[0].time;
 
         for (const other of allFires) {
             if (other === fire) continue;
 
-            const otherTime = new Date(`${other.acq_date}T${String(other.acq_time).padStart(4, '0').slice(0, 2)}:${String(other.acq_time).padStart(4, '0').slice(2)}:00Z`).getTime();
+            const otherTime = acquisitionTime(other);
             if (Math.abs(fireTime - otherTime) > Task.CLUSTER_TIME_HOURS * 3600000) continue;
 
             const dLat = (fire.latitude - other.latitude) * Task.METERS_PER_DEGREE;
             const dLon = (fire.longitude - other.longitude) * Task.METERS_PER_DEGREE * Math.cos(fire.latitude * Math.PI / 180);
             if (Math.sqrt(dLat * dLat + dLon * dLon) <= Task.CLUSTER_RADIUS_M) {
-                satellites.add(other.satellite);
-                neighbourCount++;
+                members.push({ satellite: other.satellite, time: otherTime });
             }
         }
 
-        return { corroborated: neighbourCount > 0, clusterSize: neighbourCount + 1, satellites: Array.from(satellites) };
+        // Group into passes: same satellite, each time within PASS_GAP_MINUTES of the previous one
+        members.sort((a, b) => a.time - b.time);
+        const passes: Array<{ satellite: string; last: number }> = [];
+        for (const member of members) {
+            const pass = passes.find(p => p.satellite === member.satellite && member.time - p.last <= PASS_GAP_MINUTES * 60000);
+            if (pass) {
+                pass.last = member.time;
+            } else {
+                passes.push({ satellite: member.satellite, last: member.time });
+            }
+        }
+
+        return {
+            corroborated: passes.length > 1,
+            clusterSize: passes.length,
+            satellites: Array.from(new Set(passes.map(p => p.satellite)))
+        };
+    }
+
+    /**
+     * The detections to publish: those no older than MAX_AGE_HOURS, with at least MIN_CONFIDENCE,
+     * and passing the FRP rule (see keepDetection)
+     */
+    private selectFires(fires: FireData[], env: FrpThresholds & { MAX_AGE_HOURS: number; MIN_CONFIDENCE: number }, now: number): Array<{ fire: FireData; cluster: ClusterResult }> {
+        const fresh = fires.filter(fire => isWithinMaxAge(fire, env.MAX_AGE_HOURS, now));
+        console.log(`Removed ${fires.length - fresh.length} detections older than ${env.MAX_AGE_HOURS} hours`);
+
+        const selected: Array<{ fire: FireData; cluster: ClusterResult }> = [];
+        for (const fire of fresh) {
+            if (fire.confidence < env.MIN_CONFIDENCE) continue;
+            const cluster = this.findCluster(fire, fresh);
+            if (!keepDetection(fire.frp, cluster.corroborated, env)) continue;
+            selected.push({ fire, cluster });
+        }
+        return selected;
     }
 
     private parseKML(kmlContent: string, source: string, bbox: Bbox): FireData[] {
@@ -307,7 +442,6 @@ export default class Task extends ETL {
 
         const satelliteMap: Record<string, string> = {
             'MODIS_C6.1': 'MODIS',
-            'VIIRS_SNPP': 'VIIRS S-NPP',
             'VIIRS_NOAA20': 'VIIRS NOAA-20',
             'VIIRS_NOAA21': 'VIIRS NOAA-21'
         };
@@ -383,8 +517,7 @@ export default class Task extends ETL {
                 if (sensor.includes('MODIS')) {
                     satellite = 'MODIS';
                 } else if (sensor.includes('VIIRS')) {
-                    if (sensor.includes('Suomi-NPP')) satellite = 'VIIRS S-NPP';
-                    else if (sensor.includes('NOAA-20')) satellite = 'VIIRS NOAA-20';
+                    if (sensor.includes('NOAA-20')) satellite = 'VIIRS NOAA-20';
                     else if (sensor.includes('NOAA-21')) satellite = 'VIIRS NOAA-21';
                     else satellite = 'VIIRS';
                 }
@@ -467,7 +600,6 @@ export default class Task extends ETL {
         // Fetch data from KML sources (public, no API key required)
         const kmlSources = [
             { name: 'MODIS_C6.1', url: 'https://firms.modaps.eosdis.nasa.gov/api/kml_fire_footprints/australia_newzealand/24h/c6.1/FirespotArea_australia_newzealand_c6.1_24h.kmz' },
-            { name: 'VIIRS_SNPP', url: 'https://firms.modaps.eosdis.nasa.gov/api/kml_fire_footprints/australia_newzealand/24h/suomi-npp-viirs-c2/FirespotArea_australia_newzealand_suomi-npp-viirs-c2_24h.kmz' },
             { name: 'VIIRS_NOAA20', url: 'https://firms.modaps.eosdis.nasa.gov/api/kml_fire_footprints/australia_newzealand/24h/noaa-20-viirs-c2/FirespotArea_australia_newzealand_noaa-20-viirs-c2_24h.kmz' },
             { name: 'VIIRS_NOAA21', url: 'https://firms.modaps.eosdis.nasa.gov/api/kml_fire_footprints/australia_newzealand/24h/noaa-21-viirs-c2/FirespotArea_australia_newzealand_noaa-21-viirs-c2_24h.kmz' }
         ];
@@ -522,11 +654,8 @@ export default class Task extends ETL {
 
         console.log(`Found ${allFires.length} total fire detections after deduplication`);
 
-        // Compute clusters across the full batch
-        const clusterMap = new Map<FireData, ClusterResult>();
-        for (const fire of allFires) {
-            clusterMap.set(fire, this.findCluster(fire, allFires));
-        }
+        const now = Date.now();
+        const selected = this.selectFires(allFires, env, now);
 
         const fc = {
             type: 'FeatureCollection' as const,
@@ -540,12 +669,7 @@ export default class Task extends ETL {
 
         const processedFeatures = new Map<string, typeof fc.features[number]>();
 
-        for (const fire of allFires) {
-            // Filter by minimum confidence and FRP
-            if (fire.confidence < env.MIN_CONFIDENCE || fire.frp < env.MIN_FRP) {
-                continue;
-            }
-
+        for (const { fire, cluster } of selected) {
             try {
                 const fireId = `${fire.satellite}_${fire.acq_date}_${String(fire.acq_time).padStart(4, '0')}_${fire.latitude.toFixed(3)}_${fire.longitude.toFixed(3)}`;
 
@@ -558,11 +682,9 @@ export default class Task extends ETL {
                 const acqTime = new Date(acqDateTimeUTC);
                 const brightness2 = fire.brightness_2 || fire.brightness;
 
-                const now = new Date();
-                const hoursSince = (now.getTime() - acqTime.getTime()) / (1000 * 60 * 60);
+                const hoursSince = (now - acqTime.getTime()) / (1000 * 60 * 60);
                 const timeSinceCategory = hoursSince < 1 ? '< 1' : hoursSince < 3 ? '1-3' : hoursSince < 6 ? '3-6' : hoursSince < 12 ? '6-12' : '12-24';
 
-                const cluster = clusterMap.get(fire) || { corroborated: false, clusterSize: 1, satellites: [fire.satellite] };
 
                 let fireSeason: FireSeasonResult | null = null;
                 if (env.FIRE_SEASON_AWARE) {
@@ -583,7 +705,7 @@ export default class Task extends ETL {
                 let callsign = `FIRMS Detection - FRP: ${fire.frp}`;
 
                 if (cluster.corroborated) {
-                    remarkLines.push(`Corroborated: ${cluster.clusterSize} detections within 500m/2h (${cluster.satellites.join(', ')})`);
+                    remarkLines.push(`Corroborated: ${cluster.clusterSize} satellite passes within 500m/2h (${cluster.satellites.join(', ')})`);
                     callsign += ` [${cluster.clusterSize}x]`;
                 }
 
@@ -617,25 +739,15 @@ export default class Task extends ETL {
 
                 if (fireSeason) metadata.fire_season = fireSeason.season;
 
-                const feature = {
-                    id: fireId,
-                    type: 'Feature' as const,
-                    properties: {
-                        callsign,
-                        type: 'a-f-X-i',
-                        time: acqTime.toISOString(),
-                        start: acqTime.toISOString(),
-                        icon: Task.FIRE_ICON,
-                        metadata,
-                        remarks,
-                        archived: false
-                    },
-                    geometry: {
-                        type: 'Point' as const,
-                        coordinates: [fire.longitude, fire.latitude] as [number, number]
-                    }
-                };
-
+                const feature = detectionFeature({
+                    fireId,
+                    callsign,
+                    acqTime,
+                    latitude: fire.latitude,
+                    longitude: fire.longitude,
+                    metadata,
+                    remarks
+                });
                 processedFeatures.set(fireId, feature);
                 fc.features.push(feature);
 

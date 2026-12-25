@@ -28,7 +28,9 @@ test('Incoming Input schema', async () => {
         'MAP_KEY',
         'BBOX',
         'MIN_CONFIDENCE',
-        'MIN_FRP',
+        'MAX_AGE_HOURS',
+        'FRP_KEEP_MW',
+        'FRP_CORROBORATED_MIN_MW',
         'SHOW_FOOTPRINT',
         'FIRE_SEASON_AWARE',
         'FIRE_SEASON_CACHE_HOURS'
@@ -40,8 +42,13 @@ test('Incoming Input schema', async () => {
     assert.equal(props.BBOX.default, '-47.3,166.3,-34.4,178.6');
     assert.equal(props.MIN_CONFIDENCE.type, 'number');
     assert.equal(props.MIN_CONFIDENCE.default, 50);
-    assert.equal(props.MIN_FRP.type, 'number');
-    assert.equal(props.MIN_FRP.default, 20);
+    assert.equal(props.MAX_AGE_HOURS.type, 'number');
+    assert.equal(props.MAX_AGE_HOURS.default, 24);
+    assert.equal(props.FRP_KEEP_MW.type, 'number');
+    assert.equal(props.FRP_KEEP_MW.default, 10);
+    assert.equal(props.FRP_CORROBORATED_MIN_MW.type, 'number');
+    assert.equal(props.FRP_CORROBORATED_MIN_MW.default, 1);
+    assert.equal(props.MIN_FRP, undefined, 'MIN_FRP is replaced by FRP_KEEP_MW and FRP_CORROBORATED_MIN_MW');
     assert.equal(props.SHOW_FOOTPRINT.type, 'boolean');
     assert.equal(props.SHOW_FOOTPRINT.default, false);
     assert.equal(props.FIRE_SEASON_AWARE.type, 'boolean');
@@ -97,7 +104,7 @@ test('capabilities.json is valid', async () => {
     assert.equal(doc.compute?.memory, 1024);
 });
 
-const { HIDDEN_MARKER_PROPERTIES, FOOTPRINT_TYPE, footprintFeature } = await import('../task.js');
+const { HIDDEN_MARKER_PROPERTIES, FOOTPRINT_TYPE, FIRE_ICON, COT_STALE_MS, footprintFeature, detectionFeature } = await import('../task.js');
 const { CoTParser } = await import('@tak-ps/node-cot');
 
 const RING: [number, number][] = [[170, -43], [170.1, -43], [170.1, -43.1], [170, -43.1], [170, -43]];
@@ -105,10 +112,10 @@ const RING: [number, number][] = [[170, -43], [170.1, -43], [170.1, -43.1], [170
 function footprint() {
     return footprintFeature({
         fireId: 'fire-1',
-        satellite: 'VIIRS_SNPP_NRT',
+        satellite: 'VIIRS_NOAA21_NRT',
         acqTime: new Date('2030-01-01T00:00:00Z'),
         pixelSize: 375,
-        metadata: { satellite: 'VIIRS_SNPP_NRT' },
+        metadata: { satellite: 'VIIRS_NOAA21_NRT' },
         remarks: 'r',
         ring: RING
     });
@@ -121,8 +128,9 @@ test('Footprint is a marker type polygon, not a u-d-f drawing', () => {
     assert.ok(!feat.properties.type.startsWith('u-'));
     assert.equal(feat.properties.icon, undefined, 'a usericon would make ATAK delete the polygon');
     assert.equal(feat.properties['marker-opacity'], 0);
-    assert.equal(feat.properties.stale, undefined, 'stale comes from the layer, like the detection point');
-    assert.deepEqual(feat.properties.metadata, { satellite: 'VIIRS_SNPP_NRT', pixel_size: 375, parent_id: 'fire-1' });
+    assert.equal(feat.properties.marti_archive, false);
+    assert.equal(feat.properties.stale, 300000, 'stale is 5 minutes, like the detection point');
+    assert.deepEqual(feat.properties.metadata, { satellite: 'VIIRS_NOAA21_NRT', pixel_size: 375, parent_id: 'fire-1' });
 });
 
 test('Footprint converts to an invisible marker with a polyline', async () => {
@@ -138,8 +146,47 @@ test('Footprint converts to an invisible marker with a polyline', async () => {
     assert.ok(event.detail.shape?.polyline, 'detail.shape.polyline is set');
 
     assert.equal(event.detail.usericon, undefined);
+    assert.equal(event.detail.marti?._attributes?.archive, false, 'TAK Server does not archive the footprint');
     const argb = Number(event.detail.color?._attributes?.argb);
     assert.ok(Number.isFinite(argb));
     assert.equal((argb >>> 24) & 0xff, 0);
     assert.deepEqual(HIDDEN_MARKER_PROPERTIES['marker-opacity'], 0);
+});
+
+function detection() {
+    return detectionFeature({
+        fireId: 'fire-1',
+        callsign: 'FIRMS Detection - FRP: 25',
+        acqTime: new Date('2030-01-01T00:00:00Z'),
+        latitude: -41,
+        longitude: 174,
+        metadata: { satellite: 'VIIRS_NOAA21_NRT' },
+        remarks: 'r'
+    });
+}
+test('Detection point has the GEMA NZEM fire icon and a 5 minute stale', async () => {
+    const feat = detection();
+    assert.equal(FIRE_ICON, 'bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e:Incidents/INC.35.Fire.png');
+    assert.equal(feat.properties.type, 'a-f-X-i');
+    assert.equal(feat.properties.icon, FIRE_ICON);
+    assert.equal(feat.properties['marker-opacity' as never], undefined, 'the icon must not be hidden');
+    assert.equal(COT_STALE_MS, 300000);
+    assert.equal(feat.properties.stale, 300000);
+    const before = Date.now();
+    const cot = await CoTParser.from_geojson(feat as never);
+    const event = cot.raw.event;
+    assert.equal(
+        event.detail.usericon?._attributes?.iconsetpath,
+        'bb4df0a6-ca8d-4ba8-bb9e-3deb97ff015e/Incidents/INC.35.Fire.png'
+    );
+    const stale = new Date(event._attributes.stale).getTime();
+    assert.ok(Math.abs(stale - (before + 300000)) < 5000, 'stale is now + 300 s');
+});
+test('Footprint converts to a 5 minute stale and has no usericon', async () => {
+    const before = Date.now();
+    const cot = await CoTParser.from_geojson(footprint() as never);
+    const event = cot.raw.event;
+    assert.equal(event.detail.usericon, undefined);
+    const stale = new Date(event._attributes.stale).getTime();
+    assert.ok(Math.abs(stale - (before + 300000)) < 5000, 'stale is now + 300 s');
 });
