@@ -31,11 +31,21 @@ Data is fetched from the public Australia/New Zealand KMZ fire footprint files (
 - Deduplicates detections across sources, keeping highest confidence
 - Drops detections older than `MAX_AGE_HOURS` (default 24)
 - Filters by minimum confidence and fire radiative power (FRP), where corroboration by another satellite pass lowers the FRP needed
-- Optional fire pixel footprint polygons (375m VIIRS, 1km MODIS)
+- Optional fire pixel footprint polygons (375m VIIRS, 1km MODIS), coloured by the age of the detection
 
 ### Detection Clustering
 Scans the detection batch for nearby fires (within 500m / 2 hours) and counts the distinct satellite passes among them. A pass is one satellite's detections whose acquisition times are chained by gaps of at most 15 minutes, so adjacent pixels of one overpass count once. Another satellite, or another overpass of the same satellite (about 100 minutes later), counts as a separate pass. A detection is corroborated when at least one other pass is nearby. Corroborated detections are flagged in remarks and callsign (`[Nx]`), and `cluster_size` holds the number of distinct passes, including the detection's own.
 
+### Footprint Colours
+With `SHOW_FOOTPRINT` enabled, the footprint polygon line and fill are coloured by the hours between the detection's acquisition time and the run time, using the CloudTAK "HOURS" legend. A lower bound is inclusive and an upper bound exclusive. The footprint is submitted again on every run, so its colour changes as the detection ages. The fill opacity is 30%. The detection point and its icon are not coloured.
+| Age | Colour |
+|---|---|
+| < 1 h | `rgb(168, 0, 0)` |
+| 1 to < 3 h | `rgb(235, 0, 0)` |
+| 3 to < 6 h | `rgb(230, 100, 0)` |
+| 6 to < 12 h | `rgb(255, 180, 0)` |
+| 12 to < 24 h | `rgb(255, 230, 175)` |
+| >= 24 h | `rgb(255, 255, 190)` |
 ### Detection Filters
 A detection is published when all of these hold:
 - Its acquisition time is at most `MAX_AGE_HOURS` ago (default 24; the NASA feeds only hold 24 hours, so a larger value has no effect).
