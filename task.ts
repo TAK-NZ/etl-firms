@@ -38,6 +38,15 @@ const Environment = Type.Object({
         default: false,
         description: 'Show fire pixel footprint as a square (375m for VIIRS, 1km for MODIS)'
     }),
+    AGGREGATE_ICONS: Type.Boolean({
+        default: true,
+        description: 'Publish one fire icon per cluster of pixels of the same satellite pass instead of one icon per pixel, and only where no newer pass has a detection within AGGREGATE_RADIUS_M. The footprint polygons are not aggregated and keep the per-pixel FRP and confidence. Only takes effect when SHOW_FOOTPRINT is on: without footprints the per-pixel icons are kept, as they would otherwise be the only place the per-pixel detail is shown. false publishes one icon per pixel'
+    }),
+    AGGREGATE_RADIUS_M: Type.Number({
+        default: 750,
+        minimum: 0,
+        description: 'Distance (in metres) within which pixel centres of one satellite pass are grouped into one icon (single-link), and within which a newer pass hides the icon of an older one. Only used when AGGREGATE_ICONS and SHOW_FOOTPRINT are on. 0 publishes one icon per pixel'
+    }),
     FIRE_SEASON_AWARE: Type.Boolean({
         default: false,
         description: 'Enable FENZ fire season lookups to annotate detections. Uses public ArcGIS APIs (no key required).'
@@ -48,7 +57,7 @@ const Environment = Type.Object({
     })
 });
 
-interface ClusterResult {
+export interface ClusterResult {
     /** At least one other satellite pass saw a detection within 500m/2h */
     corroborated: boolean;
     /** Number of distinct satellite passes within 500m/2h, including the detection's own pass */
@@ -87,18 +96,22 @@ const FireDetectionSchema = Type.Object({
     brightness: Type.Number({ description: 'Brightness temperature (Kelvin)' }),
     confidence: Type.Number({ description: 'Confidence percentage (0-100)' }),
     brightness_2: Type.Number({ description: 'Secondary brightness temperature (Kelvin)' }),
-    frp: Type.Number({ description: 'Fire Radiative Power (MW)' }),
+    frp: Type.Number({ description: 'Fire Radiative Power (MW). On an aggregated icon the highest value of its pixels' }),
     daynight: Type.String({ description: 'Day or Night detection (D/N)' }),
     version: Type.String({ description: 'Data version' }),
     latitude: Type.Number({ description: 'Latitude' }),
     longitude: Type.Number({ description: 'Longitude' }),
-    cluster_size: Type.Optional(Type.Number({ description: 'Number of distinct satellite passes with a detection within 500m/2h (including the detection itself)' })),
+    cluster_size: Type.Optional(Type.Number({ description: 'Number of distinct satellite passes with a detection within 500m/2h (including the detection itself). On an aggregated icon the highest value of its pixels' })),
+    pixel_count: Type.Optional(Type.Number({ description: 'Number of kept pixels an aggregated icon stands for (only on aggregated icons, see AGGREGATE_ICONS)' })),
+    frp_max: Type.Optional(Type.Number({ description: 'Highest FRP (MW) of the pixels of an aggregated icon, the same value as frp (only on aggregated icons)' })),
+    frp_sum: Type.Optional(Type.Number({ description: 'Plain sum of the FRP (MW) of the kept pixels of an aggregated icon (only on aggregated icons)' })),
+    low_confidence_pixels: Type.Optional(Type.Number({ description: 'Number of the pixels of an aggregated icon that are below MIN_CONFIDENCE and were kept by LOW_CONFIDENCE_NEIGHBOUR_M (only on aggregated icons)' })),
     low_confidence_kept: Type.Optional(Type.Boolean({ description: 'True when the detection is below MIN_CONFIDENCE and was kept only because an accepted detection lies within LOW_CONFIDENCE_NEIGHBOUR_M' })),
     low_confidence_anchor_m: Type.Optional(Type.Number({ description: 'Distance (m, rounded) to the nearest accepted detection that let a low-confidence detection through (only set with low_confidence_kept)' })),
     fire_season: Type.Optional(Type.String({ description: 'FENZ fire season status (Open, Restricted, Prohibited) (when FIRE_SEASON_AWARE is enabled)' }))
 });
 
-interface FireData {
+export interface FireData {
     latitude: number;
     longitude: number;
     brightness: number;
@@ -116,7 +129,7 @@ interface FireData {
 }
 
 /** A detection that passed the filters. `lowConfidenceAnchorM` is only set for one kept by the low-confidence neighbour rule */
-interface SelectedFire {
+export interface SelectedFire {
     fire: FireData;
     cluster: ClusterResult;
     /** Distance (m) to the nearest accepted detection that let this low-confidence detection through */
@@ -241,8 +254,10 @@ export function footprintFeature(opts: {
     metadata: Record<string, unknown>;
     remarks: string;
     ring: [number, number][];
+    /** UID of the detection point this footprint belongs to (metadata.parent_id). Defaults to `fireId`, the per-pixel point; an aggregated icon passes its own UID */
+    parentId?: string;
 }) {
-    const { fireId, satellite, acqTime, now, pixelSize, metadata, remarks, ring } = opts;
+    const { fireId, satellite, acqTime, now, pixelSize, metadata, remarks, ring, parentId = fireId } = opts;
     const color = footprintAgeColor((now - acqTime.getTime()) / 3600000);
     return {
         id: `${fireId}_footprint`,
@@ -263,7 +278,7 @@ export function footprintFeature(opts: {
             time: acqTime.toISOString(),
             start: acqTime.toISOString(),
             stale: COT_STALE_MS,
-            metadata: { ...metadata, pixel_size: pixelSize, parent_id: fireId },
+            metadata: { ...metadata, pixel_size: pixelSize, parent_id: parentId },
             remarks,
             archived: false
         },
@@ -311,6 +326,307 @@ export function detectionFeature(opts: {
         }
     };
 }
+/** Metres per degree of latitude, as used for clustering and the footprint polygons */
+export const METERS_PER_DEGREE = 111320;
+
+/** Distance in metres between two detections, an equirectangular approximation as used for clustering */
+export function distanceM(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
+    const dLat = (a.latitude - b.latitude) * METERS_PER_DEGREE;
+    const dLon = (a.longitude - b.longitude) * METERS_PER_DEGREE * Math.cos(a.latitude * Math.PI / 180);
+    return Math.sqrt(dLat * dLat + dLon * dLon);
+}
+
+/** UID of the per-pixel detection point (and, with `_footprint`, of the footprint polygon) */
+export function pixelFireId(fire: FireData): string {
+    return `${fire.satellite}_${fire.acq_date}_${String(fire.acq_time).padStart(4, '0')}_${fire.latitude.toFixed(3)}_${fire.longitude.toFixed(3)}`;
+}
+
+/** Side length in metres of the pixel footprint: 375 m for VIIRS, 1 km for MODIS */
+export function pixelSizeM(fire: FireData): number {
+    return fire.satellite.includes('VIIRS') ? 375 : 1000;
+}
+
+/** `acq_datetime` of a detection: its acquisition time as `YYYY-MM-DDTHH:MM:00Z` */
+export function acqDateTimeUtc(fire: { acq_date: string; acq_time: string }): string {
+    const hhmm = String(fire.acq_time).padStart(4, '0');
+    return `${fire.acq_date}T${hhmm.slice(0, 2)}:${hhmm.slice(2, 4)}:00Z`;
+}
+
+/** The `time_since_detection` category for a detection of the given age in hours */
+export function timeSinceCategory(hoursSince: number): string {
+    return hoursSince < 1 ? '< 1' : hoursSince < 3 ? '1-3' : hoursSince < 6 ? '3-6' : hoursSince < 12 ? '6-12' : '12-24';
+}
+
+/**
+ * One aggregated fire icon: the kept pixels of one satellite pass that lie within the aggregation
+ * radius of each other (single link)
+ */
+export interface PixelCluster {
+    /** `cluster_` + the fireId of the strongest pixel (see `clusterPixels`) */
+    id: string;
+    satellite: string;
+    /** Satellite and chain start time of the pass */
+    pass: string;
+    /** Sorted by latitude, then longitude */
+    pixels: SelectedFire[];
+    /** The pixel with the highest FRP (ties: lowest latitude, then lowest longitude) */
+    anchor: SelectedFire;
+    /** The pixel of the latest granule (ties: lowest latitude, then lowest longitude) */
+    latest: SelectedFire;
+    /** Acquisition time (epoch ms) of the first and the latest granule of the cluster */
+    firstTime: number;
+    lastTime: number;
+    /** Where the icon goes */
+    position: { latitude: number; longitude: number };
+    /** True when the centroid was outside the cluster's own footprints and the icon sits on a pixel centre */
+    snapped: boolean;
+    frpMax: number;
+    /** Plain sum of the FRP of the kept pixels, rounded to 2 decimals */
+    frpSum: number;
+    /** Number of pixels kept by the low-confidence neighbour rule */
+    lowConfidence: number;
+}
+
+/**
+ * Grid of cells one radius wide. A pair of points no further apart than `radiusM` (as
+ * `distanceM` measures it) is always in the same or in adjacent cells, so `near` only has to
+ * look at 9 cells instead of every point. The longitude cell is as wide in degrees as the
+ * radius is at the highest latitude in the input, so it is never narrower than the radius
+ */
+function spatialGrid(points: Array<{ latitude: number; longitude: number }>, radiusM: number) {
+    const cellLat = radiusM / METERS_PER_DEGREE;
+    const maxAbsLat = points.reduce((max, p) => Math.max(max, Math.abs(p.latitude)), 0);
+    const cellLon = cellLat / Math.max(Math.cos(maxAbsLat * Math.PI / 180), 0.01);
+    const row = (p: { latitude: number }) => Math.floor(p.latitude / cellLat);
+    const col = (p: { longitude: number }) => Math.floor(p.longitude / cellLon);
+    const cells = new Map<string, number[]>();
+    points.forEach((p, i) => {
+        const key = `${row(p)}_${col(p)}`;
+        const cell = cells.get(key);
+        if (cell) cell.push(i);
+        else cells.set(key, [i]);
+    });
+    return {
+        /** Calls `visit` for every other point in the cells around point `i` */
+        near(i: number, visit: (j: number) => void): void {
+            const r = row(points[i]);
+            const c = col(points[i]);
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    const cell = cells.get(`${r + dr}_${c + dc}`);
+                    if (!cell) continue;
+                    for (const j of cell) if (j !== i) visit(j);
+                }
+            }
+        }
+    };
+}
+
+/**
+ * The pass of each detection: one satellite's acquisition times, chained by gaps of at most
+ * PASS_GAP_MINUTES (the notion `findCluster` uses), form one pass. The key is the satellite and
+ * the first acquisition time of the chain
+ */
+function passKeys(selected: SelectedFire[]): string[] {
+    const times = selected.map(s => acquisitionTime(s.fire));
+    const bySatellite = new Map<string, number[]>();
+    selected.forEach((s, i) => {
+        const list = bySatellite.get(s.fire.satellite);
+        if (list) list.push(times[i]);
+        else bySatellite.set(s.fire.satellite, [times[i]]);
+    });
+    const chainStart = new Map<string, Map<number, number>>();
+    for (const [satellite, list] of bySatellite) {
+        const starts = new Map<number, number>();
+        let start = 0;
+        let last = 0;
+        for (const time of Array.from(new Set(list)).sort((a, b) => a - b)) {
+            if (starts.size === 0 || time - last > PASS_GAP_MINUTES * 60000) start = time;
+            starts.set(time, start);
+            last = time;
+        }
+        chainStart.set(satellite, starts);
+    }
+    return selected.map((s, i) => `${s.fire.satellite}|${new Date(chainStart.get(s.fire.satellite)!.get(times[i])!).toISOString().slice(0, 16)}`);
+}
+
+/**
+ * Groups the kept pixels into the clusters that get one icon each (AGGREGATE_ICONS):
+ *
+ * - Grouping: pixels of the same satellite and the same pass (see `passKeys`) whose centres are
+ *   within `radiusM` of each other, single link (a chain of pixels each within `radiusM` of the
+ *   next is one cluster). A bucket grid finds the neighbours, so it scales to the ~14,000
+ *   detections of an extreme feed. A radius of 0 or less makes every pixel its own cluster.
+ * - Placement: the centroid (mean latitude and longitude) of the pixel centres. When it is not
+ *   inside the footprint polygon of one of the cluster's own pixels, the icon moves to the
+ *   centre of the cluster's pixel nearest to the centroid.
+ * - UID: `cluster_` + the fireId of the strongest pixel (highest FRP; ties: lowest latitude, then
+ *   lowest longitude). It does not change when a weaker pixel joins or leaves, nor when the
+ *   second granule of the pass arrives.
+ *
+ * The order of the result follows the first pixel of each cluster in `selected`
+ */
+export function clusterPixels(selected: SelectedFire[], radiusM: number): PixelCluster[] {
+    const pass = passKeys(selected);
+    const parent = selected.map((_, i) => i);
+    const find = (i: number): number => {
+        while (parent[i] !== i) {
+            parent[i] = parent[parent[i]];
+            i = parent[i];
+        }
+        return i;
+    };
+    if (radiusM > 0) {
+        const fires = selected.map(s => s.fire);
+        const grid = spatialGrid(fires, radiusM);
+        fires.forEach((fire, i) => {
+            grid.near(i, j => {
+                if (j > i && pass[j] === pass[i] && distanceM(fire, fires[j]) <= radiusM) {
+                    parent[find(i)] = find(j);
+                }
+            });
+        });
+    }
+    const groups = new Map<number, number[]>();
+    selected.forEach((_, i) => {
+        const root = find(i);
+        const group = groups.get(root);
+        if (group) group.push(i);
+        else groups.set(root, [i]);
+    });
+
+    return Array.from(groups.values()).map(indexes => {
+        const pixels = indexes.map(i => selected[i]).sort((a, b) => a.fire.latitude - b.fire.latitude || a.fire.longitude - b.fire.longitude);
+        const times = pixels.map(p => acquisitionTime(p.fire));
+        const anchor = pixels.reduce((best, p) => p.fire.frp > best.fire.frp ? p : best);
+        const lastTime = Math.max(...times);
+        const centroid = {
+            latitude: pixels.reduce((sum, p) => sum + p.fire.latitude, 0) / pixels.length,
+            longitude: pixels.reduce((sum, p) => sum + p.fire.longitude, 0) / pixels.length
+        };
+        // Inside a footprint polygon: the same half sizes as createFootprintPolygon
+        const insideOwn = pixels.some(({ fire }) => {
+            const halfLat = pixelSizeM(fire) / 2 / METERS_PER_DEGREE;
+            const halfLon = halfLat / Math.cos(fire.latitude * Math.PI / 180);
+            return Math.abs(centroid.latitude - fire.latitude) <= halfLat && Math.abs(centroid.longitude - fire.longitude) <= halfLon;
+        });
+        let position = centroid;
+        if (!insideOwn) {
+            const nearest = pixels.reduce((best, p) => distanceM(centroid, p.fire) < distanceM(centroid, best.fire) ? p : best);
+            position = { latitude: nearest.fire.latitude, longitude: nearest.fire.longitude };
+        }
+        return {
+            id: `cluster_${pixelFireId(anchor.fire)}`,
+            satellite: pixels[0].fire.satellite,
+            pass: pass[indexes[0]],
+            pixels,
+            anchor,
+            latest: pixels[times.indexOf(lastTime)],
+            firstTime: Math.min(...times),
+            lastTime,
+            position,
+            snapped: !insideOwn,
+            frpMax: anchor.fire.frp,
+            frpSum: Number(pixels.reduce((sum, p) => sum + p.fire.frp, 0).toFixed(2)),
+            lowConfidence: pixels.filter(p => p.lowConfidenceAnchorM !== undefined).length
+        };
+    });
+}
+
+/**
+ * Newest pass only: drops a cluster when a cluster with a later acquisition time (`lastTime`, of
+ * any satellite) has a pixel within `radiusM` of one of its pixels. The newer pass already marks
+ * the fire, so the older icons would stack on it. A superseded cluster keeps its footprint
+ * polygons, only its icon goes. A newer cluster that is itself superseded still hides the older
+ * ones. A radius of 0 or less hides nothing
+ */
+export function newestPassOnly(clusters: PixelCluster[], radiusM: number): PixelCluster[] {
+    if (radiusM <= 0) return clusters;
+    const pixels: Array<{ latitude: number; longitude: number; cluster: number }> = [];
+    clusters.forEach((cluster, index) => {
+        for (const p of cluster.pixels) pixels.push({ latitude: p.fire.latitude, longitude: p.fire.longitude, cluster: index });
+    });
+    const grid = spatialGrid(pixels, radiusM);
+    const superseded = new Set<number>();
+    pixels.forEach((pixel, i) => {
+        if (superseded.has(pixel.cluster)) return;
+        grid.near(i, j => {
+            const other = pixels[j];
+            if (clusters[other.cluster].lastTime > clusters[pixel.cluster].lastTime && distanceM(other, pixel) <= radiusM) {
+                superseded.add(pixel.cluster);
+            }
+        });
+    });
+    return clusters.filter((_, index) => !superseded.has(index));
+}
+
+/** A number as text with at most one decimal and no trailing zero */
+const oneDecimal = (value: number): number => Number(value.toFixed(1));
+
+/**
+ * The icon of a cluster, built with `detectionFeature()` (same marker type, fire icon, stale and
+ * archive flags as a per-pixel point). The callsign keeps the `FIRMS Detection` prefix of the
+ * per-pixel points. The metadata keeps the keys of a per-pixel point: the acquisition keys and
+ * `time_since_detection` are those of the latest granule, `frp` is the cluster maximum, and the
+ * remaining detection keys (brightness, confidence, daynight, version) are those of the
+ * strongest pixel. `cluster_size` is the highest number of corroborating passes of its pixels
+ * and `pixel_count`, `frp_max`, `frp_sum` and `low_confidence_pixels` are new. `extra` adds
+ * remark lines and metadata (the fire season lookup)
+ */
+export function clusterIconFeature(cluster: PixelCluster, now: number, extra: { remarks?: string[]; metadata?: Record<string, unknown> } = {}) {
+    const latest = cluster.latest.fire;
+    const anchor = cluster.anchor.fire;
+    const acqTime = new Date(cluster.lastTime);
+    const firstTime = new Date(cluster.firstTime);
+    const age = timeSinceCategory((now - cluster.lastTime) / 3600000);
+    const satellite = cluster.satellite.replace('VIIRS ', '');
+    const utc = (date: Date) => date.toISOString().replace('T', ' ').replace('Z', '');
+    const count = cluster.pixels.length;
+
+    const callsign = `FIRMS Detection - ${count} px, max FRP ${oneDecimal(cluster.frpMax)} MW, total ${oneDecimal(cluster.frpSum)} MW, ${satellite} ${acqTime.toISOString().slice(11, 16)}Z [${age} h]`;
+    const remarkLines = [
+        `Satellite: ${cluster.satellite}`,
+        `Time since detection: ${age} hours`,
+        `Acquisition (UTC): ${utc(acqTime)}`,
+        `Acquisition (NZT): ${acqTime.toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland' })}`
+    ];
+    if (cluster.firstTime !== cluster.lastTime) remarkLines.push(`First granule of the pass (UTC): ${utc(firstTime)}`);
+    remarkLines.push(
+        `Pixels: ${count}${cluster.lowConfidence > 0 ? ` (${cluster.lowConfidence} low confidence)` : ''}`,
+        `Max FRP: ${oneDecimal(cluster.frpMax)} MW`,
+        `Total FRP: ${oneDecimal(cluster.frpSum)} MW (plain sum of the kept pixel values)`,
+        ...(extra.remarks ?? [])
+    );
+
+    return detectionFeature({
+        fireId: cluster.id,
+        callsign,
+        acqTime,
+        latitude: cluster.position.latitude,
+        longitude: cluster.position.longitude,
+        metadata: {
+            satellite: cluster.satellite,
+            time_since_detection: age,
+            acq_date: latest.acq_date,
+            acq_time: latest.acq_time,
+            acq_datetime: acqDateTimeUtc(latest),
+            brightness: anchor.brightness,
+            confidence: anchor.confidence,
+            brightness_2: anchor.brightness_2 || anchor.brightness,
+            frp: cluster.frpMax,
+            daynight: anchor.daynight,
+            version: anchor.version,
+            cluster_size: Math.max(...cluster.pixels.map(p => p.cluster.clusterSize)),
+            pixel_count: count,
+            frp_max: cluster.frpMax,
+            frp_sum: cluster.frpSum,
+            low_confidence_pixels: cluster.lowConfidence,
+            ...(extra.metadata ?? {})
+        },
+        remarks: remarkLines.join('\n')
+    });
+}
+
 // The task publishes a single unnamed Output schema, which @tak-ps/etl exposes under this id.
 // A submission that names it is styled by the layer's CloudTAK Field Mappings for it; one that
 // does not is posted to the legacy /cot endpoint, which only applies the layer's legacy Styles
@@ -353,7 +669,7 @@ export default class Task extends ETL {
     static flow = [ DataFlowType.Incoming ];
     static invocation = [ InvocationType.Schedule ];
 
-    private static readonly METERS_PER_DEGREE = 111320;
+    private static readonly METERS_PER_DEGREE = METERS_PER_DEGREE;
     private static readonly CLUSTER_RADIUS_M = 500;
     private static readonly CLUSTER_TIME_HOURS = 2;
 
@@ -474,11 +790,8 @@ export default class Task extends ETL {
         };
     }
 
-    /** Distance in metres between two detections, an equirectangular approximation as used for clustering */
     private static distanceM(a: { latitude: number; longitude: number }, b: { latitude: number; longitude: number }): number {
-        const dLat = (a.latitude - b.latitude) * Task.METERS_PER_DEGREE;
-        const dLon = (a.longitude - b.longitude) * Task.METERS_PER_DEGREE * Math.cos(a.latitude * Math.PI / 180);
-        return Math.sqrt(dLat * dLat + dLon * dLon);
+        return distanceM(a, b);
     }
 
     /**
@@ -673,6 +986,173 @@ export default class Task extends ETL {
         }
     }
 
+    /**
+     * The features to publish for the selected detections: a footprint polygon per pixel when
+     * SHOW_FOOTPRINT is on, and the fire icons.
+     *
+     * Icons are one per pixel, unless AGGREGATE_ICONS is on, AGGREGATE_RADIUS_M is above 0 and
+     * SHOW_FOOTPRINT is on. Then there is one icon per pixel cluster (see `clusterPixels`),
+     * only where no newer pass has a detection within the radius (see `newestPassOnly`), and the
+     * per-pixel icons are not sent. The footprints stay one per pixel and carry the per-pixel
+     * FRP, confidence and remarks, which is why aggregation needs them: without footprints the
+     * per-pixel icons are the only place that detail is shown, so they are kept as they are.
+     * A footprint's `parent_id` is the UID of the cluster it belongs to, also when the cluster's
+     * icon is hidden by a newer pass
+     */
+    private async buildFeatures(
+        selected: SelectedFire[],
+        env: { SHOW_FOOTPRINT: boolean; AGGREGATE_ICONS: boolean; AGGREGATE_RADIUS_M: number; FIRE_SEASON_AWARE: boolean },
+        now: number
+    ) {
+        const features: Array<{
+            id: string;
+            type: 'Feature';
+            properties: Record<string, unknown>;
+            geometry: { type: 'Point'; coordinates: [number, number] } | { type: 'Polygon'; coordinates: [number, number][][] };
+        }> = [];
+        const processedFeatures = new Set<string>();
+
+        const aggregate = env.SHOW_FOOTPRINT && env.AGGREGATE_ICONS && env.AGGREGATE_RADIUS_M > 0;
+        const parentOf = new Map<string, string>();
+        let icons: PixelCluster[] = [];
+        if (aggregate) {
+            // The same duplicate rule as the loop below: the first pixel of a fireId wins
+            const unique = new Map<string, SelectedFire>();
+            for (const selectedFire of selected) {
+                const fireId = pixelFireId(selectedFire.fire);
+                if (!unique.has(fireId)) unique.set(fireId, selectedFire);
+            }
+            const clusters = clusterPixels(Array.from(unique.values()), env.AGGREGATE_RADIUS_M);
+            for (const cluster of clusters) {
+                for (const p of cluster.pixels) parentOf.set(pixelFireId(p.fire), cluster.id);
+            }
+            icons = newestPassOnly(clusters, env.AGGREGATE_RADIUS_M);
+            console.log(`Aggregated ${unique.size} pixels into ${clusters.length} clusters, ${icons.length} icons after keeping the newest pass only`);
+        }
+
+        const seasonLines = (fireSeason: FireSeasonResult | null): string[] => {
+            if (fireSeason) {
+                const lines = [`Fire Season: ${fireSeason.season} (${fireSeason.zone}, ${fireSeason.district})`];
+                if (fireSeason.onDocLand) lines.push('DoC Conservation Land: Yes');
+                if (fireSeason.section52FireLandMgmt !== null) {
+                    lines.push(`Section 52: Fire for land management — ${fireSeason.section52FireLandMgmt ? 'allowed' : 'prohibited'}`);
+                }
+                return lines;
+            }
+            return env.FIRE_SEASON_AWARE ? ['Fire Season: Lookup failed'] : [];
+        };
+
+        for (const { fire, cluster, lowConfidenceAnchorM } of selected) {
+            try {
+                const fireId = pixelFireId(fire);
+
+                if (processedFeatures.has(fireId)) continue;
+
+                const acqDateTimeUTC = acqDateTimeUtc(fire);
+                const acqTime = new Date(acqDateTimeUTC);
+                const brightness2 = fire.brightness_2 || fire.brightness;
+
+                const hoursSince = (now - acqTime.getTime()) / (1000 * 60 * 60);
+                const timeSinceCategoryLabel = timeSinceCategory(hoursSince);
+
+
+                let fireSeason: FireSeasonResult | null = null;
+                if (env.FIRE_SEASON_AWARE) {
+                    fireSeason = await this.queryFireSeason(fire.longitude, fire.latitude);
+                }
+
+                // Build remarks
+                const remarkLines = [
+                    `Satellite: ${fire.satellite}`,
+                    `Time since detection: ${timeSinceCategoryLabel} hours`,
+                    `Acquisition (UTC): ${acqTime.toISOString().replace('T', ' ').replace('Z', '')}`,
+                    `Acquisition (NZT): ${acqTime.toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland' })}`,
+                    `Confidence: ${fire.confidence}%`,
+                    `Brightness temperature: ${fire.brightness}`,
+                    `Fire Radiative Power (FRP): ${fire.frp}`
+                ];
+
+                let callsign = `FIRMS Detection - FRP: ${fire.frp}`;
+
+                if (cluster.corroborated) {
+                    remarkLines.push(`Corroborated: ${cluster.clusterSize} satellite passes within 500m/2h (${cluster.satellites.join(', ')})`);
+                    callsign += ` [${cluster.clusterSize}x]`;
+                }
+
+                if (lowConfidenceAnchorM !== undefined) {
+                    remarkLines.push(lowConfidenceMarker(lowConfidenceAnchorM).remark);
+                }
+                remarkLines.push(...seasonLines(fireSeason));
+
+                const remarks = remarkLines.join('\n');
+
+                const metadata: Record<string, unknown> = {
+                    satellite: fire.satellite,
+                    time_since_detection: timeSinceCategoryLabel,
+                    acq_date: fire.acq_date,
+                    acq_time: fire.acq_time,
+                    acq_datetime: acqDateTimeUTC,
+                    brightness: fire.brightness,
+                    confidence: fire.confidence,
+                    brightness_2: brightness2,
+                    frp: fire.frp,
+                    daynight: fire.daynight,
+                    version: fire.version,
+                    cluster_size: cluster.clusterSize
+                };
+
+                if (lowConfidenceAnchorM !== undefined) {
+                    Object.assign(metadata, lowConfidenceMarker(lowConfidenceAnchorM).metadata);
+                }
+                if (fireSeason) metadata.fire_season = fireSeason.season;
+
+                if (!aggregate) {
+                    features.push(detectionFeature({
+                        fireId,
+                        callsign,
+                        acqTime,
+                        latitude: fire.latitude,
+                        longitude: fire.longitude,
+                        metadata,
+                        remarks
+                    }));
+                }
+                processedFeatures.add(fireId);
+
+                if (env.SHOW_FOOTPRINT) {
+                    const pixelSize = pixelSizeM(fire);
+                    features.push(footprintFeature({
+                        fireId,
+                        parentId: parentOf.get(fireId),
+                        satellite: fire.satellite,
+                        acqTime,
+                        now,
+                        pixelSize,
+                        metadata,
+                        remarks,
+                        ring: this.createFootprintPolygon(fire.latitude, fire.longitude, pixelSize)
+                    }));
+                }
+            } catch (error) {
+                console.error(`Error processing fire detection:`, error);
+            }
+        }
+
+        for (const cluster of icons) {
+            try {
+                const fireSeason = env.FIRE_SEASON_AWARE ? await this.queryFireSeason(cluster.position.longitude, cluster.position.latitude) : null;
+                features.push(clusterIconFeature(cluster, now, {
+                    remarks: seasonLines(fireSeason),
+                    metadata: fireSeason ? { fire_season: fireSeason.season } : {}
+                }));
+            } catch (error) {
+                console.error(`Error processing fire cluster:`, error);
+            }
+        }
+
+        return features;
+    }
+
     async control(): Promise<void> {
         const env = await this.env(Environment);
 
@@ -769,121 +1249,8 @@ export default class Task extends ETL {
 
         const fc = {
             type: 'FeatureCollection' as const,
-            features: [] as Array<{
-                id: string;
-                type: 'Feature';
-                properties: Record<string, unknown>;
-                geometry: { type: 'Point'; coordinates: [number, number] } | { type: 'Polygon'; coordinates: [number, number][][] };
-            }>
+            features: await this.buildFeatures(selected, env, now)
         };
-
-        const processedFeatures = new Map<string, typeof fc.features[number]>();
-
-        for (const { fire, cluster, lowConfidenceAnchorM } of selected) {
-            try {
-                const fireId = `${fire.satellite}_${fire.acq_date}_${String(fire.acq_time).padStart(4, '0')}_${fire.latitude.toFixed(3)}_${fire.longitude.toFixed(3)}`;
-
-                if (processedFeatures.has(fireId)) continue;
-
-                const timeStr = String(fire.acq_time).padStart(4, '0');
-                const hours = timeStr.slice(0, 2);
-                const minutes = timeStr.slice(2, 4);
-                const acqDateTimeUTC = `${fire.acq_date}T${hours}:${minutes}:00Z`;
-                const acqTime = new Date(acqDateTimeUTC);
-                const brightness2 = fire.brightness_2 || fire.brightness;
-
-                const hoursSince = (now - acqTime.getTime()) / (1000 * 60 * 60);
-                const timeSinceCategory = hoursSince < 1 ? '< 1' : hoursSince < 3 ? '1-3' : hoursSince < 6 ? '3-6' : hoursSince < 12 ? '6-12' : '12-24';
-
-
-                let fireSeason: FireSeasonResult | null = null;
-                if (env.FIRE_SEASON_AWARE) {
-                    fireSeason = await this.queryFireSeason(fire.longitude, fire.latitude);
-                }
-
-                // Build remarks
-                const remarkLines = [
-                    `Satellite: ${fire.satellite}`,
-                    `Time since detection: ${timeSinceCategory} hours`,
-                    `Acquisition (UTC): ${acqTime.toISOString().replace('T', ' ').replace('Z', '')}`,
-                    `Acquisition (NZT): ${acqTime.toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland' })}`,
-                    `Confidence: ${fire.confidence}%`,
-                    `Brightness temperature: ${fire.brightness}`,
-                    `Fire Radiative Power (FRP): ${fire.frp}`
-                ];
-
-                let callsign = `FIRMS Detection - FRP: ${fire.frp}`;
-
-                if (cluster.corroborated) {
-                    remarkLines.push(`Corroborated: ${cluster.clusterSize} satellite passes within 500m/2h (${cluster.satellites.join(', ')})`);
-                    callsign += ` [${cluster.clusterSize}x]`;
-                }
-
-                if (lowConfidenceAnchorM !== undefined) {
-                    remarkLines.push(lowConfidenceMarker(lowConfidenceAnchorM).remark);
-                }
-                if (fireSeason) {
-                    const fs = fireSeason;
-                    remarkLines.push(`Fire Season: ${fs.season} (${fs.zone}, ${fs.district})`);
-                    if (fs.onDocLand) remarkLines.push('DoC Conservation Land: Yes');
-                    if (fs.section52FireLandMgmt !== null) {
-                        remarkLines.push(`Section 52: Fire for land management — ${fs.section52FireLandMgmt ? 'allowed' : 'prohibited'}`);
-                    }
-                } else if (env.FIRE_SEASON_AWARE) {
-                    remarkLines.push('Fire Season: Lookup failed');
-                }
-
-                const remarks = remarkLines.join('\n');
-
-                const metadata: Record<string, unknown> = {
-                    satellite: fire.satellite,
-                    time_since_detection: timeSinceCategory,
-                    acq_date: fire.acq_date,
-                    acq_time: fire.acq_time,
-                    acq_datetime: acqDateTimeUTC,
-                    brightness: fire.brightness,
-                    confidence: fire.confidence,
-                    brightness_2: brightness2,
-                    frp: fire.frp,
-                    daynight: fire.daynight,
-                    version: fire.version,
-                    cluster_size: cluster.clusterSize
-                };
-
-                if (lowConfidenceAnchorM !== undefined) {
-                    Object.assign(metadata, lowConfidenceMarker(lowConfidenceAnchorM).metadata);
-                }
-                if (fireSeason) metadata.fire_season = fireSeason.season;
-
-                const feature = detectionFeature({
-                    fireId,
-                    callsign,
-                    acqTime,
-                    latitude: fire.latitude,
-                    longitude: fire.longitude,
-                    metadata,
-                    remarks
-                });
-                processedFeatures.set(fireId, feature);
-                fc.features.push(feature);
-
-                if (env.SHOW_FOOTPRINT) {
-                    const pixelSize = fire.satellite.includes('VIIRS') ? 375 : 1000;
-                    fc.features.push(footprintFeature({
-                        fireId,
-                        satellite: fire.satellite,
-                        acqTime,
-                        now,
-                        pixelSize,
-                        metadata,
-                        remarks,
-                        ring: this.createFootprintPolygon(fire.latitude, fire.longitude, pixelSize)
-                    }));
-                }
-            } catch (error) {
-                console.error(`Error processing fire detection:`, error);
-            }
-        }
 
         // Persist successful fire season lookups back to ephemeral so the next cold-started
         // container can reuse them without re-querying. Failures (null) are intentionally
