@@ -13,7 +13,6 @@
 | Source | Satellite | Description |
 |---|---|---|
 | MODIS_C6.1 | Terra/Aqua | MODIS fire detections (1km resolution) |
-| VIIRS_SNPP | Suomi-NPP | VIIRS fire detections (375m resolution) |
 | VIIRS_NOAA20 | NOAA-20 | VIIRS fire detections (375m resolution) |
 | VIIRS_NOAA21 | NOAA-21 | VIIRS fire detections (375m resolution) |
 
@@ -28,13 +27,22 @@ Data is fetched from the public Australia/New Zealand KMZ fire footprint files (
 ## Features
 
 ### Core
-- Fetches fire detections from NASA FIRMS across 4 satellites
+- Fetches fire detections from NASA FIRMS across 3 satellite sources (MODIS, NOAA-20, NOAA-21)
 - Deduplicates detections across sources, keeping highest confidence
-- Filters by minimum confidence and fire radiative power (FRP)
+- Drops detections older than `MAX_AGE_HOURS` (default 24)
+- Filters by minimum confidence and fire radiative power (FRP), where corroboration by another satellite pass lowers the FRP needed
 - Optional fire pixel footprint polygons (375m VIIRS, 1km MODIS)
 
 ### Detection Clustering
-Scans the detection batch for nearby fires (within 500m / 2 hours). Corroborated detections — where multiple pixels or satellite passes confirm the same fire — are flagged in remarks and included in the `cluster_size` output field.
+Scans the detection batch for nearby fires (within 500m / 2 hours) and counts the distinct satellite passes among them. A pass is one satellite's detections whose acquisition times are chained by gaps of at most 15 minutes, so adjacent pixels of one overpass count once. Another satellite, or another overpass of the same satellite (about 100 minutes later), counts as a separate pass. A detection is corroborated when at least one other pass is nearby. Corroborated detections are flagged in remarks and callsign (`[Nx]`), and `cluster_size` holds the number of distinct passes, including the detection's own.
+
+### Detection Filters
+A detection is published when all of these hold:
+- Its acquisition time is at most `MAX_AGE_HOURS` ago (default 24; the NASA feeds only hold 24 hours, so a larger value has no effect).
+- Its confidence is at least `MIN_CONFIDENCE`.
+- Its FRP is at least `FRP_KEEP_MW` (default 10 MW), or it is corroborated by a different satellite pass and its FRP is at least `FRP_CORROBORATED_MIN_MW` (default 1 MW).
+
+`FRP_CORROBORATED_MIN_MW` must not be higher than `FRP_KEEP_MW`. The task stops with an error naming both values when it is, instead of running with a combination where corroboration would do nothing.
 
 ### Fire Season Awareness
 Queries FENZ fire season status for each detection location:
@@ -119,7 +127,9 @@ export ETL_API="http://localhost:5001"
 export ETL_LAYER="19"
 export BBOX="-47.3,166.3,-34.4,178.6"
 export MIN_CONFIDENCE="40"
-export MIN_FRP="10"
+export MAX_AGE_HOURS="24"
+export FRP_KEEP_MW="10"
+export FRP_CORROBORATED_MIN_MW="1"
 export SHOW_FOOTPRINT="false"
 export FIRE_SEASON_AWARE="true"
 ```
@@ -131,7 +141,9 @@ export FIRE_SEASON_AWARE="true"
 | `MAP_KEY` | — | — | No longer used (CSV sources removed). Kept for backward compatibility. |
 | `BBOX` | `-47.3,166.3,-34.4,178.6` | (default) | Bounding box: minLat,minLon,maxLat,maxLon |
 | `MIN_CONFIDENCE` | `50` | `40` | Minimum confidence %. Lower to include borderline detections that clustering can validate. |
-| `MIN_FRP` | `20` | `10` | Minimum FRP (MW). |
+| `MAX_AGE_HOURS` | `24` | (default) | Maximum age in hours of a detection, from its acquisition time. The NASA feeds hold 24 hours, so a larger value has no effect. |
+| `FRP_KEEP_MW` | `10` | (default) | FRP in MW at or above which a detection is kept without corroboration. |
+| `FRP_CORROBORATED_MIN_MW` | `1` | (default) | Minimum FRP in MW for a detection that a different satellite pass corroborates. Must not be higher than `FRP_KEEP_MW`; otherwise the task fails with an error. |
 | `SHOW_FOOTPRINT` | `false` | `false` | Show fire pixel footprint polygon on map. |
 | `FIRE_SEASON_AWARE` | `false` | `true` | Enable FENZ fire season lookups (no key required). |
 
