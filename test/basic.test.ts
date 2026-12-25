@@ -31,6 +31,7 @@ test('Incoming Input schema', async () => {
         'MAX_AGE_HOURS',
         'FRP_KEEP_MW',
         'FRP_CORROBORATED_MIN_MW',
+        'LOW_CONFIDENCE_NEIGHBOUR_M',
         'SHOW_FOOTPRINT',
         'FIRE_SEASON_AWARE',
         'FIRE_SEASON_CACHE_HOURS'
@@ -48,6 +49,8 @@ test('Incoming Input schema', async () => {
     assert.equal(props.FRP_KEEP_MW.default, 10);
     assert.equal(props.FRP_CORROBORATED_MIN_MW.type, 'number');
     assert.equal(props.FRP_CORROBORATED_MIN_MW.default, 1);
+    assert.equal(props.LOW_CONFIDENCE_NEIGHBOUR_M.type, 'number');
+    assert.equal(props.LOW_CONFIDENCE_NEIGHBOUR_M.default, 1000);
     assert.equal(props.MIN_FRP, undefined, 'MIN_FRP is replaced by FRP_KEEP_MW and FRP_CORROBORATED_MIN_MW');
     assert.equal(props.SHOW_FOOTPRINT.type, 'boolean');
     assert.equal(props.SHOW_FOOTPRINT.default, false);
@@ -78,6 +81,8 @@ test('Incoming Output schema', async () => {
         'latitude',
         'longitude',
         'cluster_size',
+        'low_confidence_kept',
+        'low_confidence_anchor_m',
         'fire_season'
     ]) {
         assert.ok(props[key], `Output schema missing property: ${key}`);
