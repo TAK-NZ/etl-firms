@@ -2,7 +2,7 @@
     "name": "etl-firms",
     "type": "module",
     "prviate": true,
-    "version": "1.4.3",
+    "version": "1.4.4",
     "description": "",
     "main": "index.js",
     "scripts": {
@@ -17,21 +17,21 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@tak-ps/node-cot": "^14.67.0",
+        "@tak-ps/node-cot": "^14.69.0",
         "@types/adm-zip": "^0.5.8",
         "@types/jsonwebtoken": "^9.0.10",
         "@types/object-hash": "^3.0.6",
         "eslint": "^10.17.0",
         "ts-node": "^10.9.2",
-        "tsx": "^4.23.16",
+        "tsx": "^4.23.18",
         "typescript": "^6.0.3",
-        "typescript-eslint": "^8.77.0"
+        "typescript-eslint": "^8.79.0"
     },
     "dependencies": {
         "@sinclair/typebox": "^0.34.52",
-        "@tak-ps/etl": "^11.5.1",
+        "@tak-ps/etl": "^11.6.0",
         "@xmldom/xmldom": "^0.9.12",
-        "adm-zip": "^0.6.1",
+        "adm-zip": "^0.7.2",
         "object-hash": "^3.0.0"
     }
 }
