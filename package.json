@@ -17,7 +17,7 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@tak-ps/node-cot": "^14.69.0",
+        "@tak-ps/node-cot": "^14.72.0",
         "@types/adm-zip": "^0.5.8",
         "@types/jsonwebtoken": "^9.0.10",
         "@types/object-hash": "^3.0.6",

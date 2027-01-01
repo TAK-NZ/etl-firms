@@ -12,6 +12,8 @@
 ### v1.4.4
 - :arrow_up: Update dependencies: `@tak-ps/node-cot` 14.67.0 to 14.69.0, `@tak-ps/etl` 11.5.1 to 11.6.0, `adm-zip` 0.6.1 to 0.7.2, `tsx` 4.23.16 to 4.23.18 and `typescript-eslint` 8.77.0 to 8.79.0, plus in-range transitive updates in the lockfile (including `minimatch`, which clears the open `npm audit` advisory). `typescript` stays at ^6.0.3 because `typescript-eslint` 8.79.0 only supports TypeScript below 6.1.0. `npm audit` reports 0 vulnerabilities
 - :arrow_up: Use Node.js 26 in the Dockerfile (`public.ecr.aws/lambda/nodejs:26`) and in the lint and deploy workflows
+- :pencil2: Update the licence notice in the README
+- :arrow_up: Update `@tak-ps/node-cot` to 14.72.0 and the other dependencies within their ranges. `npm audit` reports 0 vulnerabilities
 
 ### v1.4.3
 - :tada: Aggregate the fire icons. With `SHOW_FOOTPRINT` on, the task now publishes one fire icon per cluster of pixels instead of one per pixel, and keeps every per-pixel footprint polygon as it was. A cluster is the kept pixels of one satellite and one pass (the same notion as the corroboration, detections of one satellite chained by gaps of at most 15 minutes, so both granules of an overpass are one pass) whose centres are within `AGGREGATE_RADIUS_M` of each other, single link, found with a bucket grid. The icon sits at the centroid of the pixel centres, or on the pixel centre nearest to it when the centroid is outside every footprint of the cluster. At the live West Melton data (155 kept pixels) this gives 21 clusters instead of 155 icons
